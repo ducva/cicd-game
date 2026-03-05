@@ -1048,11 +1048,47 @@
                 <div class="step-time" id="t-pr-2"></div>
                 <div class="step-progress" id="p-pr-2"></div>
               </div>
+              <div class="step" id="step-pr-3">
+                <div class="step-dot dot-pending">•</div>
+                <div class="step-label">Ask for reviewers</div>
+                <div class="step-time" id="t-pr-3"></div>
+                <div class="step-progress" id="p-pr-3"></div>
+              </div>
             </div>
           </div>
 
           <div class="connector">
             <div class="fill" id="c2"></div>
+          </div>
+
+          <!-- REVIEWERS REVIEW -->
+          <div class="stage pending" id="s-review">
+            <div class="stage-header">
+              <span class="stage-icon">👥</span>
+              <div>
+                <div class="stage-title">Reviewers Review</div>
+                <div class="stage-subtitle">Peers review the PR and approve before CI proceeds</div>
+              </div>
+              <span class="stage-badge badge-pending" id="badge-review">Pending</span>
+            </div>
+            <div class="stage-steps">
+              <div class="step" id="step-rv-1">
+                <div class="step-dot dot-pending">•</div>
+                <div class="step-label">Reviewers review the PR</div>
+                <div class="step-time" id="t-rv-1"></div>
+                <div class="step-progress" id="p-rv-1"></div>
+              </div>
+              <div class="step" id="step-rv-2">
+                <div class="step-dot dot-pending">•</div>
+                <div class="step-label">Reviewers approve the PR</div>
+                <div class="step-time" id="t-rv-2"></div>
+                <div class="step-progress" id="p-rv-2"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="connector">
+            <div class="fill" id="c-rev"></div>
           </div>
 
           <!-- BUILD STAGE -->
@@ -1445,10 +1481,25 @@
       addLog('  ✓ PR description linked to issue #23');
       await runStep('step-pr-2', 'p-pr-2', 't-pr-2', 'dot-done', 'trigger', 600);
       addLog('  ✓ GitHub Actions ci.yml triggered (run #142)', 'log-success');
+      await runStep('step-pr-3', 'p-pr-3', 't-pr-3', 'dot-done', 'reviewers', 500);
+      addLog('  ✓ Reviewers requested: 2 team members notified', 'log-success');
       setStage('s-pr', 'done');
       setBadge('badge-pr', 'done', 'Complete');
 
       fillConnector('c2'); await wait(400);
+
+      // — Reviewers Review —
+      setStage('s-review', 'active');
+      setBadge('badge-review', 'running', 'Running');
+      addLog('👥 Reviewers reviewing the PR', 'log-info');
+      await runStep('step-rv-1', 'p-rv-1', 't-rv-1', 'dot-done', 'review', 2500);
+      addLog('  ✓ Code reviewed — 2 approvals received', 'log-success');
+      await runStep('step-rv-2', 'p-rv-2', 't-rv-2', 'dot-done', 'approve', 800);
+      addLog('  ✓ PR approved — ready for CI pipeline', 'log-success');
+      setStage('s-review', 'done');
+      setBadge('badge-review', 'done', 'Complete');
+
+      fillConnector('c-rev'); await wait(400);
 
       // — Build —
       setStage('s-build', 'active');
@@ -1600,7 +1651,7 @@
     function resetPipeline() {
       document.getElementById('btnRun').disabled = false;
       // Stages
-      ['s-dev', 's-pr', 's-build', 's-deploy', 's-tests'].forEach(id => {
+      ['s-dev', 's-pr', 's-review', 's-build', 's-deploy', 's-tests'].forEach(id => {
         const el = document.getElementById(id);
         el.className = 'stage pending';
       });
@@ -1609,8 +1660,8 @@
         el.className = 'gate-card pending';
       });
       // Badges
-      [['badge-dev', 'Pending'], ['badge-pr', 'Pending'], ['badge-build', 'Pending'],
-      ['badge-deploy', 'Pending'], ['badge-tests', 'Pending']].forEach(([id, lbl]) => {
+      [['badge-dev', 'Pending'], ['badge-pr', 'Pending'], ['badge-review', 'Pending'],
+      ['badge-build', 'Pending'], ['badge-deploy', 'Pending'], ['badge-tests', 'Pending']].forEach(([id, lbl]) => {
         const b = document.getElementById(id);
         b.className = 'stage-badge badge-pending';
         b.textContent = lbl;
@@ -1626,7 +1677,7 @@
       });
       document.querySelectorAll('.step-time').forEach(t => t.textContent = '');
       // Connectors
-      ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7'].forEach(id =>
+      ['c1', 'c2', 'c-rev', 'c3', 'c4', 'c5', 'c6', 'c7'].forEach(id =>
         document.getElementById(id).style.height = '0');
       // Gates
       ['gate1', 'gate2'].forEach(g => {
