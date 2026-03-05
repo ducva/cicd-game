@@ -1,35 +1,46 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CI/CD Pipeline Demo — cicd-game</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap"
+    rel="stylesheet" />
   <style>
     /* ─── Reset & Base ─── */
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    :root {
-      --bg:        #0d0f18;
-      --surface:   #131626;
-      --surface2:  #1a1e33;
-      --border:    #252a44;
-      --text:      #e2e6f3;
-      --muted:     #7b82a8;
-      --blue:      #4a90d9;
-      --purple:    #7c5cfc;
-      --cyan:      #22d3ee;
-      --amber:     #f59e0b;
-      --green:     #10b981;
-      --red:       #ef4444;
-      --glow-blue: 0 0 20px rgba(74,144,217,.45);
-      --glow-green:0 0 20px rgba(16,185,129,.45);
-      --glow-amber:0 0 20px rgba(245,158,11,.45);
-      --glow-red:  0 0 20px rgba(239,68,68,.45);
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
 
-    html { scroll-behavior: smooth; }
+    :root {
+      --bg: #0d0f18;
+      --surface: #131626;
+      --surface2: #1a1e33;
+      --border: #252a44;
+      --text: #e2e6f3;
+      --muted: #7b82a8;
+      --blue: #4a90d9;
+      --purple: #7c5cfc;
+      --cyan: #22d3ee;
+      --amber: #f59e0b;
+      --green: #10b981;
+      --red: #ef4444;
+      --glow-blue: 0 0 20px rgba(74, 144, 217, .45);
+      --glow-green: 0 0 20px rgba(16, 185, 129, .45);
+      --glow-amber: 0 0 20px rgba(245, 158, 11, .45);
+      --glow-red: 0 0 20px rgba(239, 68, 68, .45);
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
 
     body {
       font-family: 'Inter', sans-serif;
@@ -41,8 +52,13 @@
 
     /* ─── Starfield ─── */
     #stars {
-      position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
     }
+
     .star {
       position: absolute;
       border-radius: 50%;
@@ -50,19 +66,32 @@
       animation: twinkle var(--dur, 3s) ease-in-out infinite;
       opacity: 0;
     }
+
     @keyframes twinkle {
-      0%,100% { opacity: 0; }
-      50% { opacity: var(--op, .6); }
+
+      0%,
+      100% {
+        opacity: 0;
+      }
+
+      50% {
+        opacity: var(--op, .6);
+      }
     }
 
     /* ─── Layout ─── */
-    .page { position: relative; z-index: 1; padding: 0 0 80px; }
+    .page {
+      position: relative;
+      z-index: 1;
+      padding: 0 0 80px;
+    }
 
     /* ─── Header ─── */
     header {
       text-align: center;
       padding: 60px 20px 40px;
     }
+
     .brand {
       display: inline-flex;
       align-items: center;
@@ -77,7 +106,12 @@
       text-transform: uppercase;
       margin-bottom: 24px;
     }
-    .brand span { color: var(--cyan); font-weight: 600; }
+
+    .brand span {
+      color: var(--cyan);
+      font-weight: 600;
+    }
+
     h1 {
       font-size: clamp(2rem, 5vw, 3.4rem);
       font-weight: 800;
@@ -87,6 +121,7 @@
       line-height: 1.15;
       margin-bottom: 16px;
     }
+
     .subtitle {
       font-size: 1.05rem;
       color: var(--muted);
@@ -103,6 +138,7 @@
       flex-wrap: wrap;
       margin-bottom: 48px;
     }
+
     .btn {
       display: inline-flex;
       align-items: center;
@@ -117,18 +153,27 @@
       font-family: 'Inter', sans-serif;
       letter-spacing: .02em;
     }
+
     .btn-primary {
       background: linear-gradient(135deg, var(--blue), var(--purple));
       color: #fff;
-      box-shadow: 0 4px 20px rgba(124,92,252,.4);
+      box-shadow: 0 4px 20px rgba(124, 92, 252, .4);
     }
-    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(124,92,252,.55); }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(124, 92, 252, .55);
+    }
+
     .btn-secondary {
       background: var(--surface2);
       color: var(--text);
       border: 1px solid var(--border);
     }
-    .btn-secondary:hover { background: var(--border); }
+
+    .btn-secondary:hover {
+      background: var(--border);
+    }
 
     /* ─── Speed selector ─── */
     .speed-wrap {
@@ -140,6 +185,7 @@
       font-size: 13px;
       color: var(--muted);
     }
+
     .speed-btn {
       padding: 5px 14px;
       border-radius: 8px;
@@ -151,16 +197,40 @@
       font-family: 'Inter', sans-serif;
       transition: all .15s;
     }
-    .speed-btn.active, .speed-btn:hover {
+
+    .speed-btn.active,
+    .speed-btn:hover {
       border-color: var(--cyan);
       color: var(--cyan);
     }
 
-    /* ─── Pipeline Canvas ─── */
-    .pipeline-wrap {
-      max-width: 1100px;
-      margin: 0 auto;
+    /* ─── Layout & Canvas ─── */
+    .layout-wrapper {
+      display: grid;
+      grid-template-columns: 240px minmax(auto, 1100px) 300px;
+      gap: 30px;
       padding: 0 20px;
+      max-width: 1650px;
+      margin: 0 auto;
+      align-items: start;
+    }
+
+    @media (max-width: 1400px) {
+      .layout-wrapper {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .side-col {
+      position: sticky;
+      top: 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .pipeline-wrap {
+      width: 100%;
     }
 
     /* Vertical spine */
@@ -170,6 +240,123 @@
       flex-direction: column;
       align-items: center;
       gap: 0;
+    }
+
+    /* ─── Server Cards ─── */
+    .server-card {
+      background: rgba(19, 22, 38, 0.7);
+      backdrop-filter: blur(10px);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      transition: all .4s;
+    }
+
+    .server-card.dev-env {
+      border-color: rgba(34, 211, 238, .3);
+    }
+
+    .server-card.dev-env:hover {
+      box-shadow: 0 4px 20px rgba(34, 211, 238, .08);
+    }
+
+    .server-card.prod-env {
+      border-color: rgba(16, 185, 129, .3);
+    }
+
+    .server-card.prod-env:hover {
+      box-shadow: 0 4px 20px rgba(16, 185, 129, .08);
+    }
+
+    .server-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .server-title {
+      font-weight: 700;
+      font-size: .95rem;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .env-badge {
+      padding: 3px 8px;
+      border-radius: 10px;
+      font-size: .65rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+
+    .env-badge.dev {
+      background: rgba(34, 211, 238, .15);
+      color: var(--cyan);
+    }
+
+    .env-badge.prod {
+      background: rgba(16, 185, 129, .15);
+      color: var(--green);
+    }
+
+    .mock-url {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .75rem;
+      color: var(--muted);
+      background: var(--surface2);
+      padding: 5px 8px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mock-url::before {
+      content: '🔗';
+      font-size: .8rem;
+    }
+
+    .server-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: .8rem;
+      color: var(--muted);
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, .05);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      opacity: 0.5;
+      transition: all .4s;
+      background: var(--muted);
+    }
+
+    .status-dot.active {
+      opacity: 1;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+
+    .status-dot.deploying {
+      opacity: 1;
+      background: var(--cyan);
+      animation: badge-pulse 1s ease-in-out infinite;
+      box-shadow: 0 0 8px var(--cyan);
+    }
+
+    .status-dot.error {
+      opacity: 1;
+      background: var(--red);
+      box-shadow: 0 0 8px var(--red);
     }
 
     /* ─── Connector ─── */
@@ -182,16 +369,22 @@
       overflow: hidden;
       flex-shrink: 0;
     }
+
     .connector .fill {
       position: absolute;
-      top: 0; left: 0; right: 0;
+      top: 0;
+      left: 0;
+      right: 0;
       height: 0;
       background: linear-gradient(180deg, var(--cyan), var(--purple));
       border-radius: 2px;
       transition: height .5s ease;
     }
-    .connector.branch-left, .connector.branch-right {
-      width: 60px; height: 4px;
+
+    .connector.branch-left,
+    .connector.branch-right {
+      width: 60px;
+      height: 4px;
       position: absolute;
     }
 
@@ -206,16 +399,36 @@
       transition: border-color .4s, box-shadow .4s, transform .3s;
       position: relative;
     }
+
     .stage.active {
       border-color: var(--cyan);
       box-shadow: var(--glow-blue);
       transform: scale(1.01);
     }
-    .stage.done { border-color: var(--green); box-shadow: var(--glow-green); }
-    .stage.failed { border-color: var(--red); box-shadow: var(--glow-red); }
-    .stage.pending { opacity: .55; }
-    .stage.gate.active { border-color: var(--amber); box-shadow: var(--glow-amber); }
-    .stage.gate.done  { border-color: var(--green); box-shadow: var(--glow-green); }
+
+    .stage.done {
+      border-color: var(--green);
+      box-shadow: var(--glow-green);
+    }
+
+    .stage.failed {
+      border-color: var(--red);
+      box-shadow: var(--glow-red);
+    }
+
+    .stage.pending {
+      opacity: .55;
+    }
+
+    .stage.gate.active {
+      border-color: var(--amber);
+      box-shadow: var(--glow-amber);
+    }
+
+    .stage.gate.done {
+      border-color: var(--green);
+      box-shadow: var(--glow-green);
+    }
 
     .stage-header {
       display: flex;
@@ -226,24 +439,36 @@
       border-bottom: 1px solid var(--border);
       transition: background .4s;
     }
-    .stage.active .stage-header { background: rgba(74,144,217,.12); }
-    .stage.done  .stage-header { background: rgba(16,185,129,.1); }
-    .stage.failed .stage-header { background: rgba(239,68,68,.1); }
+
+    .stage.active .stage-header {
+      background: rgba(74, 144, 217, .12);
+    }
+
+    .stage.done .stage-header {
+      background: rgba(16, 185, 129, .1);
+    }
+
+    .stage.failed .stage-header {
+      background: rgba(239, 68, 68, .1);
+    }
 
     .stage-icon {
       font-size: 1.6rem;
       flex-shrink: 0;
     }
+
     .stage-title {
       font-size: 1rem;
       font-weight: 700;
       letter-spacing: .01em;
     }
+
     .stage-subtitle {
       font-size: .78rem;
       color: var(--muted);
       margin-top: 2px;
     }
+
     .stage-badge {
       margin-left: auto;
       padding: 4px 12px;
@@ -253,17 +478,49 @@
       text-transform: uppercase;
       letter-spacing: .08em;
     }
-    .badge-pending  { background: rgba(123,130,168,.15); color: var(--muted); }
-    .badge-running  { background: rgba(74,144,217,.2); color: var(--cyan);
-                      animation: badge-pulse 1s ease-in-out infinite; }
-    .badge-done     { background: rgba(16,185,129,.2); color: var(--green); }
-    .badge-failed   { background: rgba(239,68,68,.2);  color: var(--red); }
-    .badge-waiting  { background: rgba(245,158,11,.2); color: var(--amber);
-                      animation: badge-pulse 1s ease-in-out infinite; }
-    .badge-approved { background: rgba(16,185,129,.2); color: var(--green); }
+
+    .badge-pending {
+      background: rgba(123, 130, 168, .15);
+      color: var(--muted);
+    }
+
+    .badge-running {
+      background: rgba(74, 144, 217, .2);
+      color: var(--cyan);
+      animation: badge-pulse 1s ease-in-out infinite;
+    }
+
+    .badge-done {
+      background: rgba(16, 185, 129, .2);
+      color: var(--green);
+    }
+
+    .badge-failed {
+      background: rgba(239, 68, 68, .2);
+      color: var(--red);
+    }
+
+    .badge-waiting {
+      background: rgba(245, 158, 11, .2);
+      color: var(--amber);
+      animation: badge-pulse 1s ease-in-out infinite;
+    }
+
+    .badge-approved {
+      background: rgba(16, 185, 129, .2);
+      color: var(--green);
+    }
 
     @keyframes badge-pulse {
-      0%,100% { opacity: 1; } 50% { opacity: .55; }
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: .55;
+      }
     }
 
     /* ─── Steps inside a stage ─── */
@@ -280,29 +537,33 @@
       gap: 12px;
       padding: 10px 14px;
       border-radius: 10px;
-      background: rgba(255,255,255,.02);
+      background: rgba(255, 255, 255, .02);
       border: 1px solid transparent;
       transition: all .3s;
       position: relative;
       overflow: hidden;
     }
+
     .step.step-active {
-      border-color: rgba(74,144,217,.4);
-      background: rgba(74,144,217,.07);
+      border-color: rgba(74, 144, 217, .4);
+      background: rgba(74, 144, 217, .07);
     }
+
     .step.step-done {
-      border-color: rgba(16,185,129,.3);
-      background: rgba(16,185,129,.06);
+      border-color: rgba(16, 185, 129, .3);
+      background: rgba(16, 185, 129, .06);
     }
+
     .step.step-failed {
-      border-color: rgba(239,68,68,.4);
-      background: rgba(239,68,68,.07);
+      border-color: rgba(239, 68, 68, .4);
+      background: rgba(239, 68, 68, .07);
     }
 
     /* Progress bar inside a step */
     .step-progress {
       position: absolute;
-      bottom: 0; left: 0;
+      bottom: 0;
+      left: 0;
       height: 2px;
       width: 0;
       background: linear-gradient(90deg, var(--cyan), var(--purple));
@@ -311,23 +572,47 @@
     }
 
     .step-dot {
-      width: 20px; height: 20px;
+      width: 20px;
+      height: 20px;
       border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       font-size: 11px;
       flex-shrink: 0;
       transition: all .3s;
     }
-    .dot-pending  { background: var(--border); color: var(--muted); }
-    .dot-running  { background: var(--blue); color: #fff;
-                    box-shadow: 0 0 8px rgba(74,144,217,.7);
-                    animation: spin-ring 1s linear infinite; }
-    .dot-done     { background: var(--green); color: #fff; }
-    .dot-failed   { background: var(--red);   color: #fff; }
+
+    .dot-pending {
+      background: var(--border);
+      color: var(--muted);
+    }
+
+    .dot-running {
+      background: var(--blue);
+      color: #fff;
+      box-shadow: 0 0 8px rgba(74, 144, 217, .7);
+      animation: spin-ring 1s linear infinite;
+    }
+
+    .dot-done {
+      background: var(--green);
+      color: #fff;
+    }
+
+    .dot-failed {
+      background: var(--red);
+      color: #fff;
+    }
 
     @keyframes spin-ring {
-      0%   { box-shadow: 0 0 0 0 rgba(74,144,217,.8), 0 0 0 3px rgba(74,144,217,.3); }
-      100% { box-shadow: 0 0 0 6px rgba(74,144,217,0), 0 0 0 3px rgba(74,144,217,.3); }
+      0% {
+        box-shadow: 0 0 0 0 rgba(74, 144, 217, .8), 0 0 0 3px rgba(74, 144, 217, .3);
+      }
+
+      100% {
+        box-shadow: 0 0 0 6px rgba(74, 144, 217, 0), 0 0 0 3px rgba(74, 144, 217, .3);
+      }
     }
 
     .step-label {
@@ -335,14 +620,16 @@
       color: var(--text);
       flex: 1;
     }
+
     .step-label code {
       font-family: 'JetBrains Mono', monospace;
       font-size: .76rem;
       color: var(--cyan);
-      background: rgba(34,211,238,.08);
+      background: rgba(34, 211, 238, .08);
       padding: 1px 6px;
       border-radius: 4px;
     }
+
     .step-time {
       font-size: .72rem;
       color: var(--muted);
@@ -350,7 +637,11 @@
       opacity: 0;
       transition: opacity .3s;
     }
-    .step-done .step-time, .step-failed .step-time { opacity: 1; }
+
+    .step-done .step-time,
+    .step-failed .step-time {
+      opacity: 1;
+    }
 
     /* ─── Gate Card ─── */
     .gate-card {
@@ -363,57 +654,133 @@
       border-radius: 18px;
       transition: border-color .4s, box-shadow .4s;
     }
-    .gate-card.active { border-color: var(--amber); box-shadow: var(--glow-amber); }
-    .gate-card.done   { border-color: var(--green);  box-shadow: var(--glow-green); }
 
-    .gate-icon { font-size: 2rem; margin-bottom: 8px; }
-    .gate-title { font-size: 1rem; font-weight: 700; margin-bottom: 4px; }
-    .gate-desc  { font-size: .82rem; color: var(--muted); margin-bottom: 16px; }
+    .gate-card.active {
+      border-color: var(--amber);
+      box-shadow: var(--glow-amber);
+    }
+
+    .gate-card.done {
+      border-color: var(--green);
+      box-shadow: var(--glow-green);
+    }
+
+    .gate-icon {
+      font-size: 2rem;
+      margin-bottom: 8px;
+    }
+
+    .gate-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .gate-desc {
+      font-size: .82rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
 
     .gate-btn {
-      display: inline-flex; align-items: center; gap: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
       padding: 10px 28px;
       border-radius: 10px;
       font-size: .88rem;
       font-weight: 600;
-      border: none; cursor: pointer;
+      border: none;
+      cursor: pointer;
       font-family: 'Inter', sans-serif;
       transition: all .2s;
     }
+
     .gate-btn-approve {
       background: linear-gradient(135deg, var(--green), #059669);
       color: #fff;
-      box-shadow: 0 4px 14px rgba(16,185,129,.35);
+      box-shadow: 0 4px 14px rgba(16, 185, 129, .35);
     }
-    .gate-btn-approve:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(16,185,129,.5); }
+
+    .gate-btn-approve:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(16, 185, 129, .5);
+    }
+
     .gate-btn-reject {
       background: var(--surface2);
       color: var(--red);
-      border: 1px solid rgba(239,68,68,.4);
+      border: 1px solid rgba(239, 68, 68, .4);
     }
-    .gate-btn-reject:hover:not(:disabled) { background: rgba(239,68,68,.1); }
-    .gate-btn:disabled { opacity: .4; cursor: not-allowed; transform: none !important; }
-    .gate-actions { display: flex; gap: 10px; justify-content: center; }
-    .gate-approved-text { color: var(--green); font-weight: 600; font-size: .9rem; }
+
+    .gate-btn-reject:hover:not(:disabled) {
+      background: rgba(239, 68, 68, .1);
+    }
+
+    .gate-btn:disabled {
+      opacity: .4;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    .gate-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .gate-approved-text {
+      color: var(--green);
+      font-weight: 600;
+      font-size: .9rem;
+    }
 
     /* ─── Branch (fail path) ─── */
     .fail-branch {
       display: none;
       max-width: 720px;
       width: 100%;
-      background: rgba(239,68,68,.06);
-      border: 1.5px solid rgba(239,68,68,.3);
+      background: rgba(239, 68, 68, .06);
+      border: 1.5px solid rgba(239, 68, 68, .3);
       border-radius: 14px;
       padding: 16px 20px;
       margin-top: -8px;
       animation: fadeIn .4s ease;
     }
-    .fail-branch.visible { display: flex; align-items: center; gap: 14px; }
-    .fail-branch-icon { font-size: 1.4rem; }
-    .fail-branch-label { font-size: .87rem; color: var(--red); font-weight: 600; }
-    .fail-branch-sub   { font-size: .77rem; color: var(--muted); margin-top: 2px; }
 
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+    .fail-branch.visible {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .fail-branch-icon {
+      font-size: 1.4rem;
+    }
+
+    .fail-branch-label {
+      font-size: .87rem;
+      color: var(--red);
+      font-weight: 600;
+    }
+
+    .fail-branch-sub {
+      font-size: .77rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-6px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
 
     /* ─── Final merge card ─── */
     .merge-card {
@@ -421,19 +788,48 @@
       width: 100%;
       text-align: center;
       padding: 30px;
-      background: linear-gradient(135deg, rgba(16,185,129,.12), rgba(74,144,217,.08));
-      border: 1.5px solid rgba(16,185,129,.4);
+      background: linear-gradient(135deg, rgba(16, 185, 129, .12), rgba(74, 144, 217, .08));
+      border: 1.5px solid rgba(16, 185, 129, .4);
       border-radius: 18px;
       box-shadow: var(--glow-green);
       opacity: 0;
       transform: scale(.95);
       transition: opacity .5s, transform .5s;
     }
-    .merge-card.visible { opacity: 1; transform: scale(1); }
-    .merge-card h2 { font-size: 1.5rem; font-weight: 800; color: var(--green); margin-bottom: 8px; }
-    .merge-card p  { color: var(--muted); font-size: .9rem; }
-    .confetti-line { font-size: 1.6rem; margin-bottom: 12px; letter-spacing: 6px; animation: bounce .6s ease infinite alternate; }
-    @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-6px); } }
+
+    .merge-card.visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .merge-card h2 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--green);
+      margin-bottom: 8px;
+    }
+
+    .merge-card p {
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    .confetti-line {
+      font-size: 1.6rem;
+      margin-bottom: 12px;
+      letter-spacing: 6px;
+      animation: bounce .6s ease infinite alternate;
+    }
+
+    @keyframes bounce {
+      from {
+        transform: translateY(0);
+      }
+
+      to {
+        transform: translateY(-6px);
+      }
+    }
 
     /* ─── Log terminal ─── */
     .log-wrap {
@@ -441,7 +837,15 @@
       margin: 48px auto 0;
       padding: 0 20px;
     }
-    .log-title { font-size: .85rem; color: var(--muted); margin-bottom: 10px; text-transform: uppercase; letter-spacing: .08em; }
+
+    .log-title {
+      font-size: .85rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
     .log-terminal {
       background: #090b13;
       border: 1px solid var(--border);
@@ -454,25 +858,61 @@
       overflow-y: auto;
       line-height: 1.7;
     }
-    .log-terminal::-webkit-scrollbar { width: 5px; }
-    .log-terminal::-webkit-scrollbar-track { background: transparent; }
-    .log-terminal::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
-    .log-line { display: flex; gap: 10px; }
-    .log-ts { color: var(--muted); flex-shrink: 0; }
-    .log-info { color: var(--cyan); }
-    .log-success { color: var(--green); }
-    .log-warn { color: var(--amber); }
-    .log-error { color: var(--red); }
-    .log-dim { color: #5a6080; }
+
+    .log-terminal::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .log-terminal::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .log-terminal::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 10px;
+    }
+
+    .log-line {
+      display: flex;
+      gap: 10px;
+    }
+
+    .log-ts {
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .log-info {
+      color: var(--cyan);
+    }
+
+    .log-success {
+      color: var(--green);
+    }
+
+    .log-warn {
+      color: var(--amber);
+    }
+
+    .log-error {
+      color: var(--red);
+    }
+
+    .log-dim {
+      color: #5a6080;
+    }
 
     /* ─── Legend ─── */
     .legend {
-      display: flex; flex-wrap: wrap; gap: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
       justify-content: center;
       max-width: 1100px;
       margin: 36px auto 0;
       padding: 0 20px;
     }
+
     .legend-item {
       display: flex;
       align-items: center;
@@ -480,573 +920,759 @@
       font-size: .77rem;
       color: var(--muted);
     }
+
     .legend-dot {
-      width: 10px; height: 10px;
+      width: 10px;
+      height: 10px;
       border-radius: 50%;
       flex-shrink: 0;
     }
 
     /* ─── Responsive ─── */
     @media (max-width: 600px) {
-      .gate-actions { flex-direction: column; }
-      .stage-header { flex-wrap: wrap; }
+      .gate-actions {
+        flex-direction: column;
+      }
+
+      .stage-header {
+        flex-wrap: wrap;
+      }
     }
   </style>
 </head>
+
 <body>
 
-<div id="stars"></div>
+  <div id="stars"></div>
 
-<div class="page">
-  <!-- Header -->
-  <header>
-    <div class="brand">🚀 <span>cicd-game</span> &nbsp;·&nbsp; Monorepo Pipeline</div>
-    <h1>Code Pipeline Demo</h1>
-    <p class="subtitle">
-      Watch how a developer's commit flows through the full CI/CD pipeline —
-      automated builds, two manual approval gates, and a clean merge into <code style="font-family:'JetBrains Mono';font-size:.9em;color:var(--cyan)">main</code>.
-    </p>
-    <div class="controls">
-      <button class="btn btn-primary" id="btnRun">▶ Run Pipeline</button>
-      <button class="btn btn-secondary" id="btnReset">↺&nbsp; Reset</button>
+  <div class="page">
+    <!-- Header -->
+    <header>
+      <div class="brand">🚀 <span>cicd-game</span> &nbsp;·&nbsp; Monorepo Pipeline</div>
+      <h1>Code Pipeline Demo</h1>
+      <p class="subtitle">
+        Watch how a developer's commit flows through the full CI/CD pipeline —
+        automated builds, two manual approval gates, and a clean merge into <code
+          style="font-family:'JetBrains Mono';font-size:.9em;color:var(--cyan)">main</code>.
+      </p>
+      <div class="controls">
+        <button class="btn btn-primary" id="btnRun">▶ Run Pipeline</button>
+        <button class="btn btn-secondary" id="btnReset">↺&nbsp; Reset</button>
+      </div>
+      <div class="speed-wrap">
+        Speed:
+        <button class="speed-btn" data-speed="2">0.5×</button>
+        <button class="speed-btn active" data-speed="1">1×</button>
+        <button class="speed-btn" data-speed="0.5">2×</button>
+        <button class="speed-btn" data-speed="0.2">5×</button>
+      </div>
+    </header>
+
+    <div class="layout-wrapper">
+      <!-- Left Column: Repo Info -->
+      <div class="side-col left-col">
+        <div class="server-card">
+          <div class="server-header">
+            <div class="server-title">📁 Repository</div>
+          </div>
+          <div style="font-size: .85rem; color: var(--muted); line-height: 1.8; margin-top: 8px;">
+            <strong style="color: #fff;">cicd-game</strong> (Monorepo)<br>
+            <div style="padding-left: 12px; position:relative; margin-top: 4px;">
+              <div style="position:absolute; left:0; top:0; bottom:0; width:1px; background:var(--border);"></div>
+              <div style="position:relative; margin-bottom:4px;"><span
+                  style="color:var(--cyan);font-family:'JetBrains Mono',monospace;font-size:0.8em">frontend/</span> —
+                React app</div>
+              <div style="position:relative;"><span
+                  style="color:var(--purple);font-family:'JetBrains Mono',monospace;font-size:0.8em">backend/</span> —
+                Node API</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center Column -->
+      <!-- Pipeline -->
+      <div class="pipeline-wrap">
+        <div class="pipeline" id="pipeline">
+
+          <!-- DEVELOPER -->
+          <div class="stage pending" id="s-dev">
+            <div class="stage-header">
+              <span class="stage-icon">👨‍💻</span>
+              <div>
+                <div class="stage-title">Developer Push</div>
+                <div class="stage-subtitle">Feature branch pushed to origin</div>
+              </div>
+              <span class="stage-badge badge-pending" id="badge-dev">Pending</span>
+            </div>
+            <div class="stage-steps">
+              <div class="step" id="step-dev-1">
+                <div class="step-dot dot-pending">•</div>
+                <div class="step-label">Write feature code &amp; commit locally</div>
+                <div class="step-time" id="t-dev-1"></div>
+                <div class="step-progress" id="p-dev-1"></div>
+              </div>
+              <div class="step" id="step-dev-2">
+                <div class="step-dot dot-pending">•</div>
+                <div class="step-label"><code>git push origin feature/my-change</code></div>
+                <div class="step-time" id="t-dev-2"></div>
+                <div class="step-progress" id="p-dev-2"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="connector">
+            <div class="fill" id="c1"></div>
+          </div>
+
+          <!-- PULL REQUEST -->
+          <div class="stage pending" id="s-pr">
+            <div class="stage-header">
+              <span class="stage-icon">📋</span>
+              <div>
+                <div class="stage-title">Open Pull Request</div>
+                <div class="stage-subtitle">GitHub Actions workflow triggers automatically</div>
+              </div>
+              <span class="stage-badge badge-pending" id="badge-pr">Pending</span>
+            </div>
+            <div class="stage-steps">
+              <div class="step" id="step-pr-1">
+                <div class="step-dot dot-pending">•</div>
+                <div class="step-label">Open PR with description &amp; linked issue</div>
+                <div class="step-time" id="t-pr-1"></div>
+                <div class="step-progress" id="p-pr-1"></div>
+              </div>
+              <div class="step" id="step-pr-2">
+                <div class="step-dot dot-pending">•</div>
+                <div class="step-label">GitHub Actions <code>ci.yml</code> triggered</div>
+                <div class="step-time" id="t-pr-2"></div>
+                <div class="step-progress" id="p-pr-2"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="connector">
+            <div class="fill" id="c2"></div>
+          </div>
+
+          <!-- BUILD STAGE -->
+          <div class="stage pending" id="s-build">
+            <div class="stage-header">
+              <span class="stage-icon">🔨</span>
+              <div>
+                <div class="stage-title">Build Stage</div>
+                <div class="stage-subtitle">Automated — runs on every PR push</div>
+              </div>
+              <span class="stage-badge badge-pending" id="badge-build">Pending</span>
+            </div>
+            <div class="stage-steps">
+              <div class="step" id="step-b1">
+                <div class="step-dot dot-pending">•</div>
+                <div class="step-label">Install dependencies — <code>npm ci</code> (backend &amp; frontend)</div>
+                <div class="step-time" id="t-b1"></div>
+                <div class="step-progress" id="p-b1"></div>
+              </div>
+              <div class="step" id="step-b2">
+                <div class="step-dot dot-pending">•</div>
+                <div class="step-label">Lint &amp; type-check — <code>eslint</code> + <code>tsc --noEmit</code></div>
+                <div class="step-time" id="t-b2"></div>
+                <div class="step-progress" id="p-b2"></div>
+              </div>
+              <div class="step" id="step-b3">
+                <div class="step-dot dot-pending">•</div>
+                <div class="step-label">Run unit tests — Jest / Vitest with coverage thresholds</div>
+                <div class="step-time" id="t-b3"></div>
+                <div class="step-progress" id="p-b3"></div>
+              </div>
+              <div class="step" id="step-b4">
+                <div class="step-dot dot-pending">•</div>
+                <div class="step-label">Build Docker images &amp; push to staging registry</div>
+                <div class="step-time" id="t-b4"></div>
+                <div class="step-progress" id="p-b4"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="connector">
+            <div class="fill" id="c3"></div>
+          </div>
+
+          <!-- GATE 1 -->
+          <div class="gate-card pending" id="s-gate1">
+            <div class="gate-icon">🔐</div>
+            <div class="gate-title">Manual Approval #1 — Deploy to Develop</div>
+            <div class="gate-desc">Team Lead / DevOps reviews build logs, image sizes &amp; dependency audit</div>
+            <div class="gate-actions" id="gate1-actions">
+              <button class="gate-btn gate-btn-approve" id="gate1-approve" disabled>✅ Approve</button>
+              <button class="gate-btn gate-btn-reject" id="gate1-reject" disabled>❌ Reject</button>
+            </div>
+            <div class="gate-approved-text" id="gate1-approved" style="display:none">✅ Approved — triggering deploy…
+            </div>
+          </div>
+
+          <div class="connector">
+            <div class="fill" id="c4"></div>
+          </div>
+
+          <!-- DEPLOY DEV -->
+          <div class="stage pending" id="s-deploy">
+            <div class="stage-header">
+              <span class="stage-icon">🚀</span>
+              <div>
+                <div class="stage-title">Deploy to Develop Environment</div>
+                <div class="stage-subtitle">Automated — immutable images promoted; no rebuild</div>
+              </div>
+              <span class="stage-badge badge-pending" id="badge-deploy">Pending</span>
+            </div>
+            <div class="stage-steps">
+              <div class="step" id="step-d1">
+                <div class="step-dot dot-pending">•</div>
+                <div class="step-label">Pull approved Docker images from registry</div>
+                <div class="step-time" id="t-d1"></div>
+                <div class="step-progress" id="p-d1"></div>
+              </div>
+              <div class="step" id="step-d2">
+                <div class="step-dot dot-pending">•</div>
+                <div class="step-label">Deploy backend API to <code>develop</code> Kubernetes namespace</div>
+                <div class="step-time" id="t-d2"></div>
+                <div class="step-progress" id="p-d2"></div>
+              </div>
+              <div class="step" id="step-d3">
+                <div class="step-dot dot-pending">•</div>
+                <div class="step-label">Deploy frontend app to <code>develop</code> cluster</div>
+                <div class="step-time" id="t-d3"></div>
+                <div class="step-progress" id="p-d3"></div>
+              </div>
+              <div class="step" id="step-d4">
+                <div class="step-dot dot-pending">•</div>
+                <div class="step-label">Run DB migrations against develop database</div>
+                <div class="step-time" id="t-d4"></div>
+                <div class="step-progress" id="p-d4"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="connector">
+            <div class="fill" id="c5"></div>
+          </div>
+
+          <!-- AUTO TESTS -->
+          <div class="stage pending" id="s-tests">
+            <div class="stage-header">
+              <span class="stage-icon">🤖</span>
+              <div>
+                <div class="stage-title">Automation Tests</div>
+                <div class="stage-subtitle">Integration · E2E · Smoke · Performance</div>
+              </div>
+              <span class="stage-badge badge-pending" id="badge-tests">Pending</span>
+            </div>
+            <div class="stage-steps">
+              <div class="step" id="step-t1">
+                <div class="step-dot dot-pending">•</div>
+                <div class="step-label">Integration tests — API contract validated against develop DB</div>
+                <div class="step-time" id="t-t1"></div>
+                <div class="step-progress" id="p-t1"></div>
+              </div>
+              <div class="step" id="step-t2">
+                <div class="step-dot dot-pending">•</div>
+                <div class="step-label">End-to-end tests — full user journeys via Playwright</div>
+                <div class="step-time" id="t-t2"></div>
+                <div class="step-progress" id="p-t2"></div>
+              </div>
+              <div class="step" id="step-t3">
+                <div class="step-dot dot-pending">•</div>
+                <div class="step-label">Smoke tests — health-check endpoints confirm availability</div>
+                <div class="step-time" id="t-t3"></div>
+                <div class="step-progress" id="p-t3"></div>
+              </div>
+              <div class="step" id="step-t4">
+                <div class="step-dot dot-pending">•</div>
+                <div class="step-label">Performance tests — response-time baselines checked</div>
+                <div class="step-time" id="t-t4"></div>
+                <div class="step-progress" id="p-t4"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="connector">
+            <div class="fill" id="c6"></div>
+          </div>
+
+          <!-- GATE 2 -->
+          <div class="gate-card pending" id="s-gate2">
+            <div class="gate-icon">🔐</div>
+            <div class="gate-title">Manual Approval #2 — Merge PR</div>
+            <div class="gate-desc">Product Owner / QA Lead reviews test reports, visual diffs &amp; feature acceptance
+            </div>
+            <div class="gate-actions" id="gate2-actions">
+              <button class="gate-btn gate-btn-approve" id="gate2-approve" disabled>✅ Approve &amp; Merge</button>
+              <button class="gate-btn gate-btn-reject" id="gate2-reject" disabled>❌ Reject</button>
+            </div>
+            <div class="gate-approved-text" id="gate2-approved" style="display:none">✅ Approved — merging into main…
+            </div>
+          </div>
+
+          <div class="connector">
+            <div class="fill" id="c7"></div>
+          </div>
+
+          <!-- MERGE -->
+          <div class="merge-card" id="s-merge">
+            <div class="confetti-line">🎉 🚀 ✨ 🏷️ 🎊</div>
+            <h2>Merged into main!</h2>
+            <p>Release tag created &amp; changelog updated. Code is now in <strong
+                style="color:var(--cyan)">production</strong>.</p>
+          </div>
+
+        </div><!-- /pipeline -->
+      </div><!-- /pipeline-wrap -->
+
+      <!-- Right Column: Servers -->
+      <div class="side-col right-col">
+        <!-- Dev Environment -->
+        <h3
+          style="font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; margin-bottom: 2px;">
+          Develop Environment</h3>
+
+        <div class="server-card dev-env" id="card-be-dev">
+          <div class="server-header">
+            <div class="server-title">🖥️ Backend API</div>
+            <div class="env-badge dev">DEV</div>
+          </div>
+          <div class="mock-url" style="margin-bottom:6px">https://api.dev.example.com</div>
+          <div id="branch-be-dev" style="font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--cyan);background:rgba(34,211,238,.08);padding:3px 8px;border-radius:5px;margin-bottom:10px;">⎇ main</div>
+          <div class="server-status">
+            <div class="status-dot" id="dot-be-dev"></div>
+            <span id="txt-be-dev">Idle</span>
+          </div>
+        </div>
+
+        <div class="server-card dev-env" id="card-fe-dev">
+          <div class="server-header">
+            <div class="server-title">📱 Frontend App</div>
+            <div class="env-badge dev">DEV</div>
+          </div>
+          <div class="mock-url" style="margin-bottom:6px">https://app.dev.example.com</div>
+          <div id="branch-fe-dev" style="font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--cyan);background:rgba(34,211,238,.08);padding:3px 8px;border-radius:5px;margin-bottom:10px;">⎇ main</div>
+          <div class="server-status">
+            <div class="status-dot" id="dot-fe-dev"></div>
+            <span id="txt-fe-dev">Idle</span>
+          </div>
+        </div>
+
+        <div class="server-card dev-env" id="card-fe-dev2" style="display:none">
+          <div class="server-header">
+            <div class="server-title">📱 Frontend App</div>
+            <div class="env-badge dev">DEV</div>
+          </div>
+          <div class="mock-url" style="margin-bottom:6px">https://login.dev.example.com</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--purple);background:rgba(124,92,252,.08);padding:3px 8px;border-radius:5px;margin-bottom:10px;">⎇ feature/new-login</div>
+          <div class="server-status">
+            <div class="status-dot" id="dot-fe-dev2"></div>
+            <span id="txt-fe-dev2">Idle</span>
+          </div>
+        </div>
+
+        <!-- Prod Environment -->
+        <h3
+          style="font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; margin-top: 16px; margin-bottom: 2px;">
+          Production Environment</h3>
+
+        <div class="server-card prod-env" id="card-be-prod">
+          <div class="server-header">
+            <div class="server-title">🖥️ Backend API</div>
+            <div class="env-badge prod">PROD</div>
+          </div>
+          <div class="mock-url">https://api.example.com</div>
+          <div class="server-status">
+            <div class="status-dot active" id="dot-be-prod"></div>
+            <span id="txt-be-prod">Stable (v2.6.0)</span>
+          </div>
+        </div>
+
+        <div class="server-card prod-env" id="card-fe-prod">
+          <div class="server-header">
+            <div class="server-title">📱 Frontend App</div>
+            <div class="env-badge prod">PROD</div>
+          </div>
+          <div class="mock-url">https://app.example.com</div>
+          <div class="server-status">
+            <div class="status-dot active" id="dot-fe-prod"></div>
+            <span id="txt-fe-prod">Stable (v2.6.0)</span>
+          </div>
+        </div>
+      </div><!-- /right side-col -->
+
+    </div><!-- /layout-wrapper -->
+
+    <!-- Log Terminal -->
+    <div class="log-wrap">
+      <div class="log-title">📟 Pipeline Log</div>
+      <div class="log-terminal" id="logTerminal">
+        <div class="log-line"><span class="log-ts">00:00:00</span><span class="log-dim">Waiting for pipeline to
+            start…</span></div>
+      </div>
     </div>
-    <div class="speed-wrap">
-      Speed:
-      <button class="speed-btn" data-speed="2">0.5×</button>
-      <button class="speed-btn active" data-speed="1">1×</button>
-      <button class="speed-btn" data-speed="0.5">2×</button>
-      <button class="speed-btn" data-speed="0.2">5×</button>
+
+    <!-- Legend -->
+    <div class="legend">
+      <div class="legend-item">
+        <div class="legend-dot" style="background:var(--muted)"></div> Pending
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot" style="background:var(--cyan)"></div> Running
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot" style="background:var(--green)"></div> Done / Approved
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot" style="background:var(--amber)"></div> Awaiting Approval
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot" style="background:var(--red)"></div> Failed
+      </div>
     </div>
-  </header>
 
-  <!-- Pipeline -->
-  <div class="pipeline-wrap">
-    <div class="pipeline" id="pipeline">
+  </div><!-- /page -->
 
-      <!-- DEVELOPER -->
-      <div class="stage pending" id="s-dev">
-        <div class="stage-header">
-          <span class="stage-icon">👨‍💻</span>
-          <div>
-            <div class="stage-title">Developer Push</div>
-            <div class="stage-subtitle">Feature branch pushed to origin</div>
-          </div>
-          <span class="stage-badge badge-pending" id="badge-dev">Pending</span>
-        </div>
-        <div class="stage-steps">
-          <div class="step" id="step-dev-1">
-            <div class="step-dot dot-pending">•</div>
-            <div class="step-label">Write feature code &amp; commit locally</div>
-            <div class="step-time" id="t-dev-1"></div>
-            <div class="step-progress" id="p-dev-1"></div>
-          </div>
-          <div class="step" id="step-dev-2">
-            <div class="step-dot dot-pending">•</div>
-            <div class="step-label"><code>git push origin feature/my-change</code></div>
-            <div class="step-time" id="t-dev-2"></div>
-            <div class="step-progress" id="p-dev-2"></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="connector"><div class="fill" id="c1"></div></div>
-
-      <!-- PULL REQUEST -->
-      <div class="stage pending" id="s-pr">
-        <div class="stage-header">
-          <span class="stage-icon">📋</span>
-          <div>
-            <div class="stage-title">Open Pull Request</div>
-            <div class="stage-subtitle">GitHub Actions workflow triggers automatically</div>
-          </div>
-          <span class="stage-badge badge-pending" id="badge-pr">Pending</span>
-        </div>
-        <div class="stage-steps">
-          <div class="step" id="step-pr-1">
-            <div class="step-dot dot-pending">•</div>
-            <div class="step-label">Open PR with description &amp; linked issue</div>
-            <div class="step-time" id="t-pr-1"></div>
-            <div class="step-progress" id="p-pr-1"></div>
-          </div>
-          <div class="step" id="step-pr-2">
-            <div class="step-dot dot-pending">•</div>
-            <div class="step-label">GitHub Actions <code>ci.yml</code> triggered</div>
-            <div class="step-time" id="t-pr-2"></div>
-            <div class="step-progress" id="p-pr-2"></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="connector"><div class="fill" id="c2"></div></div>
-
-      <!-- BUILD STAGE -->
-      <div class="stage pending" id="s-build">
-        <div class="stage-header">
-          <span class="stage-icon">🔨</span>
-          <div>
-            <div class="stage-title">Build Stage</div>
-            <div class="stage-subtitle">Automated — runs on every PR push</div>
-          </div>
-          <span class="stage-badge badge-pending" id="badge-build">Pending</span>
-        </div>
-        <div class="stage-steps">
-          <div class="step" id="step-b1">
-            <div class="step-dot dot-pending">•</div>
-            <div class="step-label">Install dependencies — <code>npm ci</code> (backend &amp; frontend)</div>
-            <div class="step-time" id="t-b1"></div>
-            <div class="step-progress" id="p-b1"></div>
-          </div>
-          <div class="step" id="step-b2">
-            <div class="step-dot dot-pending">•</div>
-            <div class="step-label">Lint &amp; type-check — <code>eslint</code> + <code>tsc --noEmit</code></div>
-            <div class="step-time" id="t-b2"></div>
-            <div class="step-progress" id="p-b2"></div>
-          </div>
-          <div class="step" id="step-b3">
-            <div class="step-dot dot-pending">•</div>
-            <div class="step-label">Run unit tests — Jest / Vitest with coverage thresholds</div>
-            <div class="step-time" id="t-b3"></div>
-            <div class="step-progress" id="p-b3"></div>
-          </div>
-          <div class="step" id="step-b4">
-            <div class="step-dot dot-pending">•</div>
-            <div class="step-label">Build Docker images &amp; push to staging registry</div>
-            <div class="step-time" id="t-b4"></div>
-            <div class="step-progress" id="p-b4"></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="connector"><div class="fill" id="c3"></div></div>
-
-      <!-- GATE 1 -->
-      <div class="gate-card pending" id="s-gate1">
-        <div class="gate-icon">🔐</div>
-        <div class="gate-title">Manual Approval #1 — Deploy to Develop</div>
-        <div class="gate-desc">Team Lead / DevOps reviews build logs, image sizes &amp; dependency audit</div>
-        <div class="gate-actions" id="gate1-actions">
-          <button class="gate-btn gate-btn-approve" id="gate1-approve" disabled>✅ Approve</button>
-          <button class="gate-btn gate-btn-reject"  id="gate1-reject"  disabled>❌ Reject</button>
-        </div>
-        <div class="gate-approved-text" id="gate1-approved" style="display:none">✅ Approved — triggering deploy…</div>
-      </div>
-
-      <div class="connector"><div class="fill" id="c4"></div></div>
-
-      <!-- DEPLOY DEV -->
-      <div class="stage pending" id="s-deploy">
-        <div class="stage-header">
-          <span class="stage-icon">🚀</span>
-          <div>
-            <div class="stage-title">Deploy to Develop Environment</div>
-            <div class="stage-subtitle">Automated — immutable images promoted; no rebuild</div>
-          </div>
-          <span class="stage-badge badge-pending" id="badge-deploy">Pending</span>
-        </div>
-        <div class="stage-steps">
-          <div class="step" id="step-d1">
-            <div class="step-dot dot-pending">•</div>
-            <div class="step-label">Pull approved Docker images from registry</div>
-            <div class="step-time" id="t-d1"></div>
-            <div class="step-progress" id="p-d1"></div>
-          </div>
-          <div class="step" id="step-d2">
-            <div class="step-dot dot-pending">•</div>
-            <div class="step-label">Deploy backend API to <code>develop</code> Kubernetes namespace</div>
-            <div class="step-time" id="t-d2"></div>
-            <div class="step-progress" id="p-d2"></div>
-          </div>
-          <div class="step" id="step-d3">
-            <div class="step-dot dot-pending">•</div>
-            <div class="step-label">Deploy frontend app to <code>develop</code> cluster</div>
-            <div class="step-time" id="t-d3"></div>
-            <div class="step-progress" id="p-d3"></div>
-          </div>
-          <div class="step" id="step-d4">
-            <div class="step-dot dot-pending">•</div>
-            <div class="step-label">Run DB migrations against develop database</div>
-            <div class="step-time" id="t-d4"></div>
-            <div class="step-progress" id="p-d4"></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="connector"><div class="fill" id="c5"></div></div>
-
-      <!-- AUTO TESTS -->
-      <div class="stage pending" id="s-tests">
-        <div class="stage-header">
-          <span class="stage-icon">🤖</span>
-          <div>
-            <div class="stage-title">Automation Tests</div>
-            <div class="stage-subtitle">Integration · E2E · Smoke · Performance</div>
-          </div>
-          <span class="stage-badge badge-pending" id="badge-tests">Pending</span>
-        </div>
-        <div class="stage-steps">
-          <div class="step" id="step-t1">
-            <div class="step-dot dot-pending">•</div>
-            <div class="step-label">Integration tests — API contract validated against develop DB</div>
-            <div class="step-time" id="t-t1"></div>
-            <div class="step-progress" id="p-t1"></div>
-          </div>
-          <div class="step" id="step-t2">
-            <div class="step-dot dot-pending">•</div>
-            <div class="step-label">End-to-end tests — full user journeys via Playwright</div>
-            <div class="step-time" id="t-t2"></div>
-            <div class="step-progress" id="p-t2"></div>
-          </div>
-          <div class="step" id="step-t3">
-            <div class="step-dot dot-pending">•</div>
-            <div class="step-label">Smoke tests — health-check endpoints confirm availability</div>
-            <div class="step-time" id="t-t3"></div>
-            <div class="step-progress" id="p-t3"></div>
-          </div>
-          <div class="step" id="step-t4">
-            <div class="step-dot dot-pending">•</div>
-            <div class="step-label">Performance tests — response-time baselines checked</div>
-            <div class="step-time" id="t-t4"></div>
-            <div class="step-progress" id="p-t4"></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="connector"><div class="fill" id="c6"></div></div>
-
-      <!-- GATE 2 -->
-      <div class="gate-card pending" id="s-gate2">
-        <div class="gate-icon">🔐</div>
-        <div class="gate-title">Manual Approval #2 — Merge PR</div>
-        <div class="gate-desc">Product Owner / QA Lead reviews test reports, visual diffs &amp; feature acceptance</div>
-        <div class="gate-actions" id="gate2-actions">
-          <button class="gate-btn gate-btn-approve" id="gate2-approve" disabled>✅ Approve &amp; Merge</button>
-          <button class="gate-btn gate-btn-reject"  id="gate2-reject"  disabled>❌ Reject</button>
-        </div>
-        <div class="gate-approved-text" id="gate2-approved" style="display:none">✅ Approved — merging into main…</div>
-      </div>
-
-      <div class="connector"><div class="fill" id="c7"></div></div>
-
-      <!-- MERGE -->
-      <div class="merge-card" id="s-merge">
-        <div class="confetti-line">🎉 🚀 ✨ 🏷️ 🎊</div>
-        <h2>Merged into main!</h2>
-        <p>Release tag created &amp; changelog updated. Code is now in <strong style="color:var(--cyan)">production</strong>.</p>
-      </div>
-
-    </div><!-- /pipeline -->
-  </div><!-- /pipeline-wrap -->
-
-  <!-- Log Terminal -->
-  <div class="log-wrap">
-    <div class="log-title">📟 Pipeline Log</div>
-    <div class="log-terminal" id="logTerminal">
-      <div class="log-line"><span class="log-ts">00:00:00</span><span class="log-dim">Waiting for pipeline to start…</span></div>
-    </div>
-  </div>
-
-  <!-- Legend -->
-  <div class="legend">
-    <div class="legend-item"><div class="legend-dot" style="background:var(--muted)"></div> Pending</div>
-    <div class="legend-item"><div class="legend-dot" style="background:var(--cyan)"></div> Running</div>
-    <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div> Done / Approved</div>
-    <div class="legend-item"><div class="legend-dot" style="background:var(--amber)"></div> Awaiting Approval</div>
-    <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div> Failed</div>
-  </div>
-
-</div><!-- /page -->
-
-<script>
-/* ─── Stars ─── */
-(function(){
-  const c = document.getElementById('stars');
-  for(let i = 0; i < 120; i++){
-    const s = document.createElement('div');
-    s.className = 'star';
-    const sz = Math.random()*2.5+.5;
-    s.style.cssText = `
+  <script>
+    /* ─── Stars ─── */
+    (function () {
+      const c = document.getElementById('stars');
+      for (let i = 0; i < 120; i++) {
+        const s = document.createElement('div');
+        s.className = 'star';
+        const sz = Math.random() * 2.5 + .5;
+        s.style.cssText = `
       width:${sz}px; height:${sz}px;
-      top:${Math.random()*100}%; left:${Math.random()*100}%;
-      --dur:${(Math.random()*4+2).toFixed(1)}s;
-      --op:${(Math.random()*.7+.2).toFixed(2)};
-      animation-delay:${(Math.random()*6).toFixed(1)}s;
+      top:${Math.random() * 100}%; left:${Math.random() * 100}%;
+      --dur:${(Math.random() * 4 + 2).toFixed(1)}s;
+      --op:${(Math.random() * .7 + .2).toFixed(2)};
+      animation-delay:${(Math.random() * 6).toFixed(1)}s;
     `;
-    c.appendChild(s);
-  }
-})();
+        c.appendChild(s);
+      }
+    })();
 
-/* ─── Speed ─── */
-let speedMul = 1;
-document.querySelectorAll('.speed-btn').forEach(b => {
-  b.addEventListener('click', () => {
-    document.querySelectorAll('.speed-btn').forEach(x => x.classList.remove('active'));
-    b.classList.add('active');
-    speedMul = parseFloat(b.dataset.speed);
-  });
-});
+    /* ─── Speed ─── */
+    let speedMul = 1;
+    document.querySelectorAll('.speed-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.speed-btn').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        speedMul = parseFloat(b.dataset.speed);
+      });
+    });
 
-const wait = ms => new Promise(r => setTimeout(r, ms * speedMul));
+    const wait = ms => new Promise(r => setTimeout(r, ms * speedMul));
 
-/* ─── Log ─── */
-let logSeconds = 0;
-const term = document.getElementById('logTerminal');
-function addLog(msg, cls=''){
-  const ts = String(Math.floor(logSeconds/3600)).padStart(2,'0')
-    +':'+String(Math.floor((logSeconds%3600)/60)).padStart(2,'0')
-    +':'+String(logSeconds%60).padStart(2,'0');
-  const line = document.createElement('div');
-  line.className = 'log-line';
-  line.innerHTML = `<span class="log-ts">${ts}</span><span class="${cls||'log-info'}">${msg}</span>`;
-  term.appendChild(line);
-  term.scrollTop = term.scrollHeight;
-  logSeconds += Math.floor(Math.random()*4+1);
-}
+    /* ─── Log ─── */
+    let logSeconds = 0;
+    const term = document.getElementById('logTerminal');
+    function addLog(msg, cls = '') {
+      const ts = String(Math.floor(logSeconds / 3600)).padStart(2, '0')
+        + ':' + String(Math.floor((logSeconds % 3600) / 60)).padStart(2, '0')
+        + ':' + String(logSeconds % 60).padStart(2, '0');
+      const line = document.createElement('div');
+      line.className = 'log-line';
+      line.innerHTML = `<span class="log-ts">${ts}</span><span class="${cls || 'log-info'}">${msg}</span>`;
+      term.appendChild(line);
+      term.scrollTop = term.scrollHeight;
+      logSeconds += Math.floor(Math.random() * 4 + 1);
+    }
 
-/* ─── Helpers ─── */
-function setStage(id, state){
-  const el = document.getElementById(id);
-  el.classList.remove('active','done','failed','pending');
-  el.classList.add(state);
-}
-function setBadge(id, state, label){
-  const el = document.getElementById(id);
-  el.className = 'stage-badge badge-'+state;
-  el.textContent = label;
-}
-function fillConnector(id){
-  document.getElementById(id).style.height = '100%';
-}
+    /* ─── Helpers ─── */
+    function setStage(id, state) {
+      const el = document.getElementById(id);
+      el.classList.remove('active', 'done', 'failed', 'pending');
+      el.classList.add(state);
+    }
+    function setBadge(id, state, label) {
+      const el = document.getElementById(id);
+      el.className = 'stage-badge badge-' + state;
+      el.textContent = label;
+    }
+    function fillConnector(id) {
+      document.getElementById(id).style.height = '100%';
+    }
 
-async function runStep(stepId, progId, timeId, dotClass, label, durationMs){
-  const step = document.getElementById(stepId);
-  const prog = document.getElementById(progId);
-  const time = document.getElementById(timeId);
-  const dot  = step.querySelector('.step-dot');
+    async function runStep(stepId, progId, timeId, dotClass, label, durationMs) {
+      const step = document.getElementById(stepId);
+      const prog = document.getElementById(progId);
+      const time = document.getElementById(timeId);
+      const dot = step.querySelector('.step-dot');
 
-  step.classList.add('step-active');
-  dot.className = 'step-dot dot-running';
-  dot.textContent = '◌';
-  prog.style.transition = `width ${durationMs*speedMul}ms linear`;
-  prog.style.width = '100%';
+      step.classList.add('step-active');
+      dot.className = 'step-dot dot-running';
+      dot.textContent = '◌';
+      prog.style.transition = `width ${durationMs * speedMul}ms linear`;
+      prog.style.width = '100%';
 
-  await wait(durationMs);
+      await wait(durationMs);
 
-  const failed = dotClass === 'dot-failed';
-  step.classList.remove('step-active');
-  step.classList.add(failed ? 'step-failed' : 'step-done');
-  dot.className = `step-dot ${dotClass}`;
-  dot.textContent = failed ? '✕' : '✓';
-  const sec = (durationMs/1000).toFixed(1);
-  time.textContent = `${sec}s`;
-}
+      const failed = dotClass === 'dot-failed';
+      step.classList.remove('step-active');
+      step.classList.add(failed ? 'step-failed' : 'step-done');
+      dot.className = `step-dot ${dotClass}`;
+      dot.textContent = failed ? '✕' : '✓';
+      const sec = (durationMs / 1000).toFixed(1);
+      time.textContent = `${sec}s`;
+    }
 
-/* ─── Main pipeline runner ─── */
-async function runPipeline(){
-  document.getElementById('btnRun').disabled = true;
+    /* ─── Main pipeline runner ─── */
+    async function runPipeline() {
+      document.getElementById('btnRun').disabled = true;
 
-  // — Developer —
-  setStage('s-dev','active');
-  setBadge('badge-dev','running','Running');
-  addLog('▶ Pipeline triggered: feature/my-change pushed','log-info');
-  await runStep('step-dev-1','p-dev-1','t-dev-1','dot-done','commit',1200);
-  addLog('  ✓ 3 commits on feature/my-change');
-  await runStep('step-dev-2','p-dev-2','t-dev-2','dot-done','push',800);
-  addLog('  ✓ Branch pushed to origin','log-success');
-  setStage('s-dev','done');
-  setBadge('badge-dev','done','Complete');
+      // — Developer —
+      setStage('s-dev', 'active');
+      setBadge('badge-dev', 'running', 'Running');
+      addLog('▶ Pipeline triggered: feature/my-change pushed', 'log-info');
+      await runStep('step-dev-1', 'p-dev-1', 't-dev-1', 'dot-done', 'commit', 1200);
+      addLog('  ✓ 3 commits on feature/my-change');
+      await runStep('step-dev-2', 'p-dev-2', 't-dev-2', 'dot-done', 'push', 800);
+      addLog('  ✓ Branch pushed to origin', 'log-success');
+      setStage('s-dev', 'done');
+      setBadge('badge-dev', 'done', 'Complete');
 
-  fillConnector('c1'); await wait(400);
+      fillConnector('c1'); await wait(400);
 
-  // — Pull Request —
-  setStage('s-pr','active');
-  setBadge('badge-pr','running','Running');
-  addLog('📋 Pull Request #47 opened','log-info');
-  await runStep('step-pr-1','p-pr-1','t-pr-1','dot-done','pr-open',900);
-  addLog('  ✓ PR description linked to issue #23');
-  await runStep('step-pr-2','p-pr-2','t-pr-2','dot-done','trigger',600);
-  addLog('  ✓ GitHub Actions ci.yml triggered (run #142)','log-success');
-  setStage('s-pr','done');
-  setBadge('badge-pr','done','Complete');
+      // — Pull Request —
+      setStage('s-pr', 'active');
+      setBadge('badge-pr', 'running', 'Running');
+      document.getElementById('card-fe-dev2').style.display = '';
+      addLog('📋 Pull Request #47 opened', 'log-info');
+      await runStep('step-pr-1', 'p-pr-1', 't-pr-1', 'dot-done', 'pr-open', 900);
+      addLog('  ✓ PR description linked to issue #23');
+      await runStep('step-pr-2', 'p-pr-2', 't-pr-2', 'dot-done', 'trigger', 600);
+      addLog('  ✓ GitHub Actions ci.yml triggered (run #142)', 'log-success');
+      setStage('s-pr', 'done');
+      setBadge('badge-pr', 'done', 'Complete');
 
-  fillConnector('c2'); await wait(400);
+      fillConnector('c2'); await wait(400);
 
-  // — Build —
-  setStage('s-build','active');
-  setBadge('badge-build','running','Running');
-  addLog('🔨 Build stage started','log-info');
-  await runStep('step-b1','p-b1','t-b1','dot-done','install',2800);
-  addLog('  ✓ backend: 483 packages installed');
-  addLog('  ✓ frontend: 312 packages installed');
-  await runStep('step-b2','p-b2','t-b2','dot-done','lint',2000);
-  addLog('  ✓ ESLint: 0 errors, 2 warnings');
-  addLog('  ✓ tsc --noEmit: no type errors');
-  await runStep('step-b3','p-b3','t-b3','dot-done','tests',3200);
-  addLog('  ✓ 248 unit tests passed (coverage 87%)','log-success');
-  await runStep('step-b4','p-b4','t-b4','dot-done','docker',4000);
-  addLog('  ✓ backend:pr-47 pushed to registry');
-  addLog('  ✓ frontend:pr-47 pushed to registry','log-success');
-  setStage('s-build','done');
-  setBadge('badge-build','done','✅ Passed');
+      // — Build —
+      setStage('s-build', 'active');
+      setBadge('badge-build', 'running', 'Running');
+      addLog('🔨 Build stage started', 'log-info');
+      await runStep('step-b1', 'p-b1', 't-b1', 'dot-done', 'install', 2800);
+      addLog('  ✓ backend: 483 packages installed');
+      addLog('  ✓ frontend: 312 packages installed');
+      await runStep('step-b2', 'p-b2', 't-b2', 'dot-done', 'lint', 2000);
+      addLog('  ✓ ESLint: 0 errors, 2 warnings');
+      addLog('  ✓ tsc --noEmit: no type errors');
+      await runStep('step-b3', 'p-b3', 't-b3', 'dot-done', 'tests', 3200);
+      addLog('  ✓ 248 unit tests passed (coverage 87%)', 'log-success');
+      await runStep('step-b4', 'p-b4', 't-b4', 'dot-done', 'docker', 4000);
+      addLog('  ✓ backend:pr-47 pushed to registry');
+      addLog('  ✓ frontend:pr-47 pushed to registry', 'log-success');
+      setStage('s-build', 'done');
+      setBadge('badge-build', 'done', '✅ Passed');
 
-  fillConnector('c3'); await wait(400);
+      fillConnector('c3'); await wait(400);
 
-  // — GATE 1 —
-  setStage('s-gate1','active');
-  document.getElementById('s-gate1').classList.add('active');
-  addLog('🔐 Awaiting Manual Approval #1 (Team Lead / DevOps)','log-warn');
-  document.getElementById('gate1-approve').disabled = false;
-  document.getElementById('gate1-reject').disabled  = false;
+      // — GATE 1 —
+      setStage('s-gate1', 'active');
+      document.getElementById('s-gate1').classList.add('active');
+      addLog('🔐 Awaiting Manual Approval #1 (Team Lead / DevOps)', 'log-warn');
+      document.getElementById('gate1-approve').disabled = false;
+      document.getElementById('gate1-reject').disabled = false;
 
-  await new Promise(resolve => {
-    document.getElementById('gate1-approve').onclick = () => {
-      document.getElementById('gate1-actions').style.display = 'none';
-      document.getElementById('gate1-approved').style.display = 'block';
-      document.getElementById('s-gate1').classList.remove('active');
-      document.getElementById('s-gate1').classList.add('done');
-      addLog('  ✅ Approved by: team-lead@company.dev','log-success');
-      resolve();
-    };
-    document.getElementById('gate1-reject').onclick = () => {
-      document.getElementById('gate1-actions').style.display = 'none';
-      document.getElementById('s-gate1').classList.remove('active');
-      addLog('  ❌ Rejected — PR blocked. Author notified.','log-error');
-      document.getElementById('gate1-approved').style.display = 'block';
-      document.getElementById('gate1-approved').style.color = 'var(--red)';
-      document.getElementById('gate1-approved').textContent = '❌ Rejected — pipeline stopped.';
-      resolve('rejected');
-    };
-  }).then(r => { if(r === 'rejected') throw new Error('gate1-rejected'); });
+      await new Promise(resolve => {
+        document.getElementById('gate1-approve').onclick = () => {
+          document.getElementById('gate1-actions').style.display = 'none';
+          document.getElementById('gate1-approved').style.display = 'block';
+          document.getElementById('s-gate1').classList.remove('active');
+          document.getElementById('s-gate1').classList.add('done');
+          addLog('  ✅ Approved by: team-lead@company.dev', 'log-success');
+          resolve();
+        };
+        document.getElementById('gate1-reject').onclick = () => {
+          document.getElementById('gate1-actions').style.display = 'none';
+          document.getElementById('s-gate1').classList.remove('active');
+          addLog('  ❌ Rejected — PR blocked. Author notified.', 'log-error');
+          document.getElementById('gate1-approved').style.display = 'block';
+          document.getElementById('gate1-approved').style.color = 'var(--red)';
+          document.getElementById('gate1-approved').textContent = '❌ Rejected — pipeline stopped.';
+          resolve('rejected');
+        };
+      }).then(r => { if (r === 'rejected') throw new Error('gate1-rejected'); });
 
-  fillConnector('c4'); await wait(400);
+      fillConnector('c4'); await wait(400);
 
-  // — Deploy Dev —
-  setStage('s-deploy','active');
-  setBadge('badge-deploy','running','Deploying');
-  addLog('🚀 Deploy to develop environment started','log-info');
-  await runStep('step-d1','p-d1','t-d1','dot-done','pull',1600);
-  addLog('  ✓ Images pulled: backend:pr-47, frontend:pr-47');
-  await runStep('step-d2','p-d2','t-d2','dot-done','deploy-be',2200);
-  addLog('  ✓ backend rolled out — develop namespace (2 replicas)','log-success');
-  await runStep('step-d3','p-d3','t-d3','dot-done','deploy-fe',1800);
-  addLog('  ✓ frontend deployed to develop cluster','log-success');
-  await runStep('step-d4','p-d4','t-d4','dot-done','migrations',1400);
-  addLog('  ✓ 2 migrations applied to develop DB','log-success');
-  setStage('s-deploy','done');
-  setBadge('badge-deploy','done','✅ Deployed');
+      // — Deploy Dev —
+      setStage('s-deploy', 'active');
+      setBadge('badge-deploy', 'running', 'Deploying');
+      addLog('🚀 Deploy to develop environment started', 'log-info');
+      // feature/new-login preview server is replaced by the live deploy — hide it
+      document.getElementById('card-fe-dev2').style.display = 'none';
+      document.getElementById('dot-fe-dev2').className = 'status-dot';
+      document.getElementById('txt-fe-dev2').textContent = 'Idle';
+      await runStep('step-d1', 'p-d1', 't-d1', 'dot-done', 'pull', 1600);
+      addLog('  ✓ Images pulled: backend:feature-new-login, frontend:feature-new-login');
+      document.getElementById('dot-be-dev').className = 'status-dot deploying';
+      document.getElementById('txt-be-dev').innerHTML = 'Deploying <span style="font-family:\'JetBrains Mono\';font-size:.85em;color:var(--purple)">feature/new-login</span>...';
+      await runStep('step-d2', 'p-d2', 't-d2', 'dot-done', 'deploy-be', 2200);
+      addLog('  ✓ backend rolled out — develop namespace (2 replicas)', 'log-success');
+      document.getElementById('dot-be-dev').className = 'status-dot active';
+      document.getElementById('txt-be-dev').innerHTML = 'Running <span style="font-family:\'JetBrains Mono\';font-size:.85em;color:var(--purple)">feature/new-login</span>';
+      const branchBeDev = document.getElementById('branch-be-dev');
+      branchBeDev.textContent = '⎇ feature/new-login';
+      branchBeDev.style.color = 'var(--purple)';
+      branchBeDev.style.background = 'rgba(124,92,252,.08)';
 
-  fillConnector('c5'); await wait(400);
+      document.getElementById('dot-fe-dev').className = 'status-dot deploying';
+      document.getElementById('txt-fe-dev').innerHTML = 'Deploying <span style="font-family:\'JetBrains Mono\';font-size:.85em;color:var(--purple)">feature/new-login</span>...';
+      await runStep('step-d3', 'p-d3', 't-d3', 'dot-done', 'deploy-fe', 1800);
+      addLog('  ✓ frontend deployed to develop cluster', 'log-success');
+      document.getElementById('dot-fe-dev').className = 'status-dot active';
+      document.getElementById('txt-fe-dev').innerHTML = 'Running <span style="font-family:\'JetBrains Mono\';font-size:.85em;color:var(--purple)">feature/new-login</span>';
+      const branchFeDev = document.getElementById('branch-fe-dev');
+      branchFeDev.textContent = '⎇ feature/new-login';
+      branchFeDev.style.color = 'var(--purple)';
+      branchFeDev.style.background = 'rgba(124,92,252,.08)';
 
-  // — Auto Tests —
-  setStage('s-tests','active');
-  setBadge('badge-tests','running','Testing');
-  addLog('🤖 Automation test suite started','log-info');
-  await runStep('step-t1','p-t1','t-t1','dot-done','integration',3800);
-  addLog('  ✓ Integration: 62 scenarios passed','log-success');
-  await runStep('step-t2','p-t2','t-t2','dot-done','e2e',5200);
-  addLog('  ✓ E2E (Playwright): 38 user journeys passed','log-success');
-  await runStep('step-t3','p-t3','t-t3','dot-done','smoke',1200);
-  addLog('  ✓ Smoke: all health endpoints 200 OK','log-success');
-  await runStep('step-t4','p-t4','t-t4','dot-done','perf',2400);
-  addLog('  ✓ Performance: p99 = 142ms (baseline 180ms)','log-success');
-  addLog('  📎 HTML test report attached to PR #47','log-success');
-  setStage('s-tests','done');
-  setBadge('badge-tests','done','✅ All Pass');
+      await runStep('step-d4', 'p-d4', 't-d4', 'dot-done', 'migrations', 1400);
+      addLog('  ✓ 2 migrations applied to develop DB', 'log-success');
+      setStage('s-deploy', 'done');
+      setBadge('badge-deploy', 'done', '✅ Deployed');
 
-  fillConnector('c6'); await wait(400);
+      fillConnector('c5'); await wait(400);
 
-  // — GATE 2 —
-  setStage('s-gate2','active');
-  document.getElementById('s-gate2').classList.add('active');
-  addLog('🔐 Awaiting Manual Approval #2 (Product Owner / QA Lead)','log-warn');
-  document.getElementById('gate2-approve').disabled = false;
-  document.getElementById('gate2-reject').disabled  = false;
+      // — Auto Tests —
+      setStage('s-tests', 'active');
+      setBadge('badge-tests', 'running', 'Testing');
+      addLog('🤖 Automation test suite started', 'log-info');
+      await runStep('step-t1', 'p-t1', 't-t1', 'dot-done', 'integration', 3800);
+      addLog('  ✓ Integration: 62 scenarios passed', 'log-success');
+      await runStep('step-t2', 'p-t2', 't-t2', 'dot-done', 'e2e', 5200);
+      addLog('  ✓ E2E (Playwright): 38 user journeys passed', 'log-success');
+      await runStep('step-t3', 'p-t3', 't-t3', 'dot-done', 'smoke', 1200);
+      addLog('  ✓ Smoke: all health endpoints 200 OK', 'log-success');
+      await runStep('step-t4', 'p-t4', 't-t4', 'dot-done', 'perf', 2400);
+      addLog('  ✓ Performance: p99 = 142ms (baseline 180ms)', 'log-success');
+      addLog('  📎 HTML test report attached to PR #47', 'log-success');
+      setStage('s-tests', 'done');
+      setBadge('badge-tests', 'done', '✅ All Pass');
 
-  await new Promise(resolve => {
-    document.getElementById('gate2-approve').onclick = () => {
-      document.getElementById('gate2-actions').style.display = 'none';
-      document.getElementById('gate2-approved').style.display = 'block';
-      document.getElementById('s-gate2').classList.remove('active');
-      document.getElementById('s-gate2').classList.add('done');
-      addLog('  ✅ Approved by: product-owner@company.dev','log-success');
-      resolve();
-    };
-    document.getElementById('gate2-reject').onclick = () => {
-      document.getElementById('gate2-actions').style.display = 'none';
-      document.getElementById('s-gate2').classList.remove('active');
-      addLog('  ❌ Rejected — feedback left on PR. Author to iterate.','log-error');
-      document.getElementById('gate2-approved').style.display = 'block';
-      document.getElementById('gate2-approved').style.color = 'var(--red)';
-      document.getElementById('gate2-approved').textContent = '❌ Rejected — pipeline stopped.';
-      resolve('rejected');
-    };
-  }).then(r => { if(r === 'rejected') throw new Error('gate2-rejected'); });
+      fillConnector('c6'); await wait(400);
 
-  fillConnector('c7'); await wait(600);
+      // — GATE 2 —
+      setStage('s-gate2', 'active');
+      document.getElementById('s-gate2').classList.add('active');
+      addLog('🔐 Awaiting Manual Approval #2 (Product Owner / QA Lead)', 'log-warn');
+      document.getElementById('gate2-approve').disabled = false;
+      document.getElementById('gate2-reject').disabled = false;
 
-  // — Merge —
-  addLog('🎉 PR #47 merged into main!','log-success');
-  addLog('🏷️ Tag v2.7.0 created — changelog updated','log-success');
-  addLog('✅ Pipeline complete.','log-success');
-  document.getElementById('s-merge').classList.add('visible');
-}
+      await new Promise(resolve => {
+        document.getElementById('gate2-approve').onclick = () => {
+          document.getElementById('gate2-actions').style.display = 'none';
+          document.getElementById('gate2-approved').style.display = 'block';
+          document.getElementById('s-gate2').classList.remove('active');
+          document.getElementById('s-gate2').classList.add('done');
+          addLog('  ✅ Approved by: product-owner@company.dev', 'log-success');
+          resolve();
+        };
+        document.getElementById('gate2-reject').onclick = () => {
+          document.getElementById('gate2-actions').style.display = 'none';
+          document.getElementById('s-gate2').classList.remove('active');
+          addLog('  ❌ Rejected — feedback left on PR. Author to iterate.', 'log-error');
+          document.getElementById('gate2-approved').style.display = 'block';
+          document.getElementById('gate2-approved').style.color = 'var(--red)';
+          document.getElementById('gate2-approved').textContent = '❌ Rejected — pipeline stopped.';
+          resolve('rejected');
+        };
+      }).then(r => { if (r === 'rejected') throw new Error('gate2-rejected'); });
 
-/* ─── Reset ─── */
-function resetPipeline(){
-  document.getElementById('btnRun').disabled = false;
-  // Stages
-  ['s-dev','s-pr','s-build','s-deploy','s-tests'].forEach(id => {
-    const el = document.getElementById(id);
-    el.className = 'stage pending';
-  });
-  ['s-gate1','s-gate2'].forEach(id => {
-    const el = document.getElementById(id);
-    el.className = 'gate-card pending';
-  });
-  // Badges
-  [['badge-dev','Pending'],['badge-pr','Pending'],['badge-build','Pending'],
-   ['badge-deploy','Pending'],['badge-tests','Pending']].forEach(([id,lbl])=>{
-    const b = document.getElementById(id);
-    b.className = 'stage-badge badge-pending';
-    b.textContent = lbl;
-  });
-  // Steps
-  document.querySelectorAll('.step').forEach(s => {
-    s.className = 'step';
-    const dot = s.querySelector('.step-dot');
-    dot.className = 'step-dot dot-pending';
-    dot.textContent = '•';
-    const prog = s.querySelector('.step-progress');
-    if(prog){ prog.style.transition='none'; prog.style.width='0'; }
-  });
-  document.querySelectorAll('.step-time').forEach(t => t.textContent = '');
-  // Connectors
-  ['c1','c2','c3','c4','c5','c6','c7'].forEach(id =>
-    document.getElementById(id).style.height = '0');
-  // Gates
-  ['gate1','gate2'].forEach(g => {
-    document.getElementById(`${g}-actions`).style.display = '';
-    document.getElementById(`${g}-approve`).disabled = true;
-    document.getElementById(`${g}-reject`).disabled = true;
-    const at = document.getElementById(`${g}-approved`);
-    at.style.display = 'none';
-    at.style.color = '';
-    at.textContent = g==='gate1' ? '✅ Approved — triggering deploy…' : '✅ Approved — merging into main…';
-  });
-  // Merge
-  document.getElementById('s-merge').classList.remove('visible');
-  // Log
-  const term = document.getElementById('logTerminal');
-  term.innerHTML = '<div class="log-line"><span class="log-ts">00:00:00</span><span class="log-dim">Waiting for pipeline to start…</span></div>';
-  logSeconds = 0;
-}
+      fillConnector('c7'); await wait(600);
 
-document.getElementById('btnRun').addEventListener('click', () => {
-  runPipeline().catch(err => {
-    addLog(`Pipeline halted: ${err.message}`,'log-error');
-    document.getElementById('btnRun').disabled = false;
-  });
-});
-document.getElementById('btnReset').addEventListener('click', resetPipeline);
-</script>
+      // — Merge —
+      addLog('🎉 PR #47 merged into main!', 'log-success');
+      addLog('🏷️ Tag v2.7.0 created — changelog updated', 'log-success');
+      addLog('✅ Pipeline complete.', 'log-success');
+      document.getElementById('dot-be-prod').className = 'status-dot active';
+      document.getElementById('txt-be-prod').textContent = 'Stable (v2.7.0)';
+      document.getElementById('dot-fe-prod').className = 'status-dot active';
+      document.getElementById('txt-fe-prod').textContent = 'Stable (v2.7.0)';
+      document.getElementById('s-merge').classList.add('visible');
+    }
+
+    /* ─── Reset ─── */
+    function resetPipeline() {
+      document.getElementById('btnRun').disabled = false;
+      // Stages
+      ['s-dev', 's-pr', 's-build', 's-deploy', 's-tests'].forEach(id => {
+        const el = document.getElementById(id);
+        el.className = 'stage pending';
+      });
+      ['s-gate1', 's-gate2'].forEach(id => {
+        const el = document.getElementById(id);
+        el.className = 'gate-card pending';
+      });
+      // Badges
+      [['badge-dev', 'Pending'], ['badge-pr', 'Pending'], ['badge-build', 'Pending'],
+      ['badge-deploy', 'Pending'], ['badge-tests', 'Pending']].forEach(([id, lbl]) => {
+        const b = document.getElementById(id);
+        b.className = 'stage-badge badge-pending';
+        b.textContent = lbl;
+      });
+      // Steps
+      document.querySelectorAll('.step').forEach(s => {
+        s.className = 'step';
+        const dot = s.querySelector('.step-dot');
+        dot.className = 'step-dot dot-pending';
+        dot.textContent = '•';
+        const prog = s.querySelector('.step-progress');
+        if (prog) { prog.style.transition = 'none'; prog.style.width = '0'; }
+      });
+      document.querySelectorAll('.step-time').forEach(t => t.textContent = '');
+      // Connectors
+      ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7'].forEach(id =>
+        document.getElementById(id).style.height = '0');
+      // Gates
+      ['gate1', 'gate2'].forEach(g => {
+        document.getElementById(`${g}-actions`).style.display = '';
+        document.getElementById(`${g}-approve`).disabled = true;
+        document.getElementById(`${g}-reject`).disabled = true;
+        const at = document.getElementById(`${g}-approved`);
+        at.style.display = 'none';
+        at.style.color = '';
+        at.textContent = g === 'gate1' ? '✅ Approved — triggering deploy…' : '✅ Approved — merging into main…';
+      });
+      // Merge
+      document.getElementById('s-merge').classList.remove('visible');
+      // Log
+      const term = document.getElementById('logTerminal');
+      term.innerHTML = '<div class="log-line"><span class="log-ts">00:00:00</span><span class="log-dim">Waiting for pipeline to start…</span></div>';
+      logSeconds = 0;
+
+      // Servers
+      document.getElementById('dot-be-dev').className = 'status-dot';
+      document.getElementById('txt-be-dev').textContent = 'Idle';
+      const rBranchBe = document.getElementById('branch-be-dev');
+      rBranchBe.textContent = '⎇ main';
+      rBranchBe.style.color = 'var(--cyan)';
+      rBranchBe.style.background = 'rgba(34,211,238,.08)';
+      document.getElementById('dot-fe-dev').className = 'status-dot';
+      document.getElementById('txt-fe-dev').textContent = 'Idle';
+      const rBranchFe = document.getElementById('branch-fe-dev');
+      rBranchFe.textContent = '⎇ main';
+      rBranchFe.style.color = 'var(--cyan)';
+      rBranchFe.style.background = 'rgba(34,211,238,.08)';
+      document.getElementById('card-fe-dev2').style.display = 'none';
+      document.getElementById('dot-fe-dev2').className = 'status-dot';
+      document.getElementById('txt-fe-dev2').textContent = 'Idle';
+      document.getElementById('txt-be-prod').textContent = 'Stable (v2.6.0)';
+      document.getElementById('txt-fe-prod').textContent = 'Stable (v2.6.0)';
+    }
+
+    document.getElementById('btnRun').addEventListener('click', () => {
+      runPipeline().catch(err => {
+        addLog(`Pipeline halted: ${err.message}`, 'log-error');
+        document.getElementById('btnRun').disabled = false;
+      });
+    });
+    document.getElementById('btnReset').addEventListener('click', resetPipeline);
+  </script>
 </body>
+
 </html>
