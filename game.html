@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CI/CD Pipeline Game</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0d0f18;
+      --surface: #131626;
+      --surface2: #1a1e33;
+      --border: #252a44;
+      --text: #e2e6f3;
+      --muted: #7b82a8;
+      --blue: #4a90d9;
+      --purple: #7c5cfc;
+      --cyan: #22d3ee;
+      --amber: #f59e0b;
+      --green: #10b981;
+      --red: #ef4444;
+      --glow-cyan: 0 0 18px rgba(34,211,238,.4);
+      --glow-amber: 0 0 18px rgba(245,158,11,.4);
+      --glow-green: 0 0 18px rgba(16,185,129,.4);
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Starfield ── */
+    #stars { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+    .star { position: absolute; border-radius: 50%; background: #fff; animation: twinkle var(--dur,3s) ease-in-out infinite; opacity: 0; }
+    @keyframes twinkle { 0%,100%{opacity:0} 50%{opacity:var(--op,.6)} }
+
+    /* ── Page shell ── */
+    .page { position: relative; z-index: 1; display: flex; flex-direction: column; min-height: 100vh; }
+
+    /* ── Header ── */
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 24px; border-bottom: 1px solid var(--border);
+      background: rgba(13,15,24,.85); backdrop-filter: blur(10px);
+      position: sticky; top: 0; z-index: 100;
+    }
+    .header-title { font-size: 1.1rem; font-weight: 800;
+      background: linear-gradient(135deg,#fff 0%,var(--cyan) 60%,var(--purple) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .header-right { display: flex; align-items: center; gap: 10px; }
+
+    /* ── Player bar ── */
+    .player-bar { display: flex; align-items: center; gap: 8px; }
+    .player-chip {
+      display: flex; align-items: center; gap: 6px;
+      padding: 6px 14px; border-radius: 50px;
+      border: 1.5px solid var(--border); background: var(--surface2);
+      font-size: 13px; font-weight: 600; cursor: pointer;
+      transition: all .2s; color: var(--muted);
+    }
+    .player-chip.active {
+      border-color: var(--cyan); color: var(--cyan);
+      box-shadow: var(--glow-cyan);
+      background: rgba(34,211,238,.08);
+    }
+    .player-chip:hover:not(.active) { border-color: var(--border); color: var(--text); }
+
+    /* ── Reset button ── */
+    .btn-reset {
+      padding: 6px 16px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface2); color: var(--muted); font-size: 13px;
+      font-family: 'Inter',sans-serif; font-weight: 600; cursor: pointer; transition: all .2s;
+    }
+    .btn-reset:hover { border-color: var(--red); color: var(--red); }
+
+    /* ── Three-column layout ── */
+    .layout {
+      display: grid;
+      grid-template-columns: 240px 1fr 280px;
+      gap: 0;
+      flex: 1;
+      align-items: start;
+      overflow: hidden;
+    }
+
+    .col { padding: 20px 16px; border-right: 1px solid var(--border); overflow-y: auto; }
+    .col:last-child { border-right: none; }
+    .col-left { min-height: calc(100vh - 60px); }
+
+    .col-header {
+      font-size: 11px; font-weight: 700; letter-spacing: .08em;
+      text-transform: uppercase; color: var(--muted);
+      margin-bottom: 12px; padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* ── Create PR button ── */
+    .btn-create {
+      width: 100%; padding: 10px; border-radius: 10px;
+      border: 1.5px dashed var(--border); background: transparent;
+      color: var(--muted); font-size: 13px; font-family: 'Inter',sans-serif;
+      font-weight: 600; cursor: pointer; transition: all .2s; margin-bottom: 16px;
+    }
+    .btn-create:hover { border-color: var(--cyan); color: var(--cyan); background: rgba(34,211,238,.05); }
+
+    /* ── PR cards (left column) ── */
+    .pr-card {
+      background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: 10px; padding: 12px; margin-bottom: 10px; transition: all .3s;
+    }
+    .pr-card.in-pipeline { border-color: rgba(34,211,238,.3); }
+    .pr-card.merged { border-color: rgba(16,185,129,.3); opacity: .7; }
+    .pr-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .pr-id { font-size: 12px; font-weight: 700; font-family: 'JetBrains Mono',monospace; color: var(--cyan); }
+    .pr-status-badge {
+      font-size: 10px; font-weight: 700; letter-spacing: .05em;
+      text-transform: uppercase; padding: 2px 7px; border-radius: 6px;
+    }
+    .pr-status-badge.open { background: rgba(74,144,217,.15); color: var(--blue); }
+    .pr-status-badge.pipeline { background: rgba(34,211,238,.15); color: var(--cyan); }
+    .pr-status-badge.merged { background: rgba(16,185,129,.15); color: var(--green); }
+    .pr-title { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 6px; }
+    .pr-author { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+    .pr-approvals { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+    .pr-stage-info { font-size: 11px; color: var(--muted); margin-bottom: 8px; font-style: italic; }
+    .btn-pr-action {
+      width: 100%; padding: 7px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface2); color: var(--text); font-size: 12px;
+      font-family: 'Inter',sans-serif; font-weight: 600; cursor: pointer; transition: all .2s;
+      margin-top: 4px;
+    }
+    .btn-pr-action:hover:not(:disabled) { border-color: var(--cyan); color: var(--cyan); }
+    .btn-pr-action:disabled { opacity: .4; cursor: not-allowed; }
+    .btn-pr-action.approve-stage { border-color: rgba(245,158,11,.4); color: var(--amber); }
+    .btn-pr-action.approve-stage:hover:not(:disabled) { border-color: var(--amber); box-shadow: var(--glow-amber); }
+    .btn-pr-action.abort { border-color: rgba(239,68,68,.35); color: var(--red); }
+    .btn-pr-action.abort:hover:not(:disabled) { border-color: var(--red); box-shadow: 0 0 14px rgba(239,68,68,.35); }
+
+    /* ── Aborted state ── */
+    .pr-card.aborted { border-color: rgba(239,68,68,.25); opacity: .65; }
+    .pr-status-badge.aborted { background: rgba(239,68,68,.15); color: var(--red); }
+    .pr-token.aborted { border-color: var(--red); opacity: .5; }
+    .token-status.aborted { color: var(--red); }
+
+    /* ── Pipeline (center) ── */
+    .pipeline { display: flex; flex-direction: column; gap: 0; padding: 20px 0; }
+
+    .stage-row {
+      display: flex; align-items: flex-start; gap: 12px;
+      padding: 0 16px;
+    }
+    .stage-connector {
+      display: flex; flex-direction: column; align-items: center;
+      width: 32px; flex-shrink: 0; padding-top: 16px;
+    }
+    .stage-dot {
+      width: 12px; height: 12px; border-radius: 50%;
+      border: 2px solid var(--border); background: var(--surface); flex-shrink: 0;
+    }
+    .stage-dot.auto { border-color: var(--cyan); background: rgba(34,211,238,.15); }
+    .stage-dot.manual { border-color: var(--amber); background: rgba(245,158,11,.15); }
+    .stage-dot.deploy { border-color: var(--purple); background: rgba(124,92,252,.15); }
+    .stage-line { width: 2px; flex: 1; min-height: 8px; background: var(--border); margin: 2px 0; }
+
+    .stage-lane {
+      flex: 1; background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: 12px; padding: 12px 14px; margin-bottom: 8px;
+      transition: all .3s; min-height: 68px;
+    }
+    .stage-lane.has-running { border-color: rgba(34,211,238,.5); box-shadow: var(--glow-cyan); }
+    .stage-lane.has-waiting { border-color: rgba(245,158,11,.5); box-shadow: var(--glow-amber); }
+    .stage-lane.has-queued  { border-color: rgba(124,92,252,.35); }
+
+    .stage-lane-header {
+      display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;
+    }
+    .stage-name { font-size: 13px; font-weight: 700; color: var(--text); }
+    .stage-type-badge {
+      font-size: 10px; font-weight: 700; letter-spacing: .06em;
+      text-transform: uppercase; padding: 2px 7px; border-radius: 6px;
+    }
+    .stage-type-badge.auto   { background: rgba(34,211,238,.12); color: var(--cyan); }
+    .stage-type-badge.manual { background: rgba(245,158,11,.12); color: var(--amber); }
+
+    .stage-tokens { display: flex; flex-wrap: wrap; gap: 6px; min-height: 28px; }
+
+    /* ── PR tokens (chips in pipeline) ── */
+    .pr-token {
+      display: flex; flex-direction: column; align-items: flex-start;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 5px 9px; font-size: 11px;
+      font-family: 'JetBrains Mono',monospace; min-width: 72px; position: relative;
+      overflow: hidden; transition: border-color .2s;
+    }
+    .pr-token.running { border-color: var(--cyan); }
+    .pr-token.waiting { border-color: var(--amber); }
+    .pr-token.queued  { border-color: var(--purple); }
+    .pr-token.done    { border-color: var(--green); opacity: .7; }
+    .token-id { font-weight: 700; color: var(--cyan); }
+    .token-status { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-top: 1px; }
+    .token-status.running { color: var(--cyan); }
+    .token-status.waiting { color: var(--amber); }
+    .token-status.queued  { color: var(--purple); }
+    .token-progress {
+      position: absolute; bottom: 0; left: 0; height: 3px;
+      background: linear-gradient(90deg, var(--cyan), var(--purple));
+      transition: width .1s linear; width: 0%;
+    }
+
+    /* ── Merged zone ── */
+    .merged-zone {
+      margin: 0 16px 20px; padding: 12px 14px;
+      border: 1.5px solid rgba(16,185,129,.3); border-radius: 12px;
+      background: rgba(16,185,129,.05);
+    }
+    .merged-zone-header { font-size: 12px; font-weight: 700; color: var(--green); margin-bottom: 8px; }
+    .merged-tokens { display: flex; flex-wrap: wrap; gap: 6px; }
+    .merged-token {
+      background: rgba(16,185,129,.1); border: 1px solid rgba(16,185,129,.3);
+      border-radius: 6px; padding: 3px 8px;
+      font-size: 11px; font-family: 'JetBrains Mono',monospace;
+      font-weight: 700; color: var(--green);
+    }
+
+    /* ── Right column: dev env + log ── */
+    .dev-env-card {
+      background: var(--surface); border: 1.5px solid rgba(34,211,238,.25);
+      border-radius: 12px; padding: 14px; margin-bottom: 16px; transition: all .3s;
+    }
+    .dev-env-card.deploying { border-color: var(--cyan); box-shadow: var(--glow-cyan); }
+    .dev-env-card.live { border-color: rgba(16,185,129,.5); box-shadow: var(--glow-green); }
+    .dev-env-header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .dev-env-icon { font-size: 18px; }
+    .dev-env-title { font-size: 13px; font-weight: 700; }
+    .status-dot {
+      width: 9px; height: 9px; border-radius: 50%; margin-left: auto; flex-shrink: 0;
+      background: var(--muted);
+    }
+    .status-dot.deploying { background: var(--cyan); animation: pulse 1s ease-in-out infinite; }
+    .status-dot.live { background: var(--green); }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.2)} }
+    .dev-env-status { font-size: 12px; color: var(--muted); }
+    .dev-env-pr { font-size: 12px; color: var(--cyan); font-family: 'JetBrains Mono',monospace; margin-top: 4px; }
+
+    /* ── Activity log ── */
+    .log-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; overflow: hidden;
+    }
+    .log-header { padding: 10px 14px; border-bottom: 1px solid var(--border);
+      font-size: 11px; font-weight: 700; letter-spacing: .07em;
+      text-transform: uppercase; color: var(--muted); }
+    .log-body {
+      padding: 10px 14px; max-height: 420px; overflow-y: auto;
+      font-family: 'JetBrains Mono',monospace; font-size: 11px; line-height: 1.7;
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .log-body::-webkit-scrollbar { width: 4px; }
+    .log-body::-webkit-scrollbar-track { background: transparent; }
+    .log-body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+    .log-entry { color: var(--muted); }
+    .log-entry .log-time { color: var(--border); margin-right: 6px; }
+    .log-entry.info  .log-msg { color: var(--text); }
+    .log-entry.success .log-msg { color: var(--green); }
+    .log-entry.action  .log-msg { color: var(--cyan); }
+    .log-entry.warn    .log-msg { color: var(--amber); }
+    .log-entry.deploy  .log-msg { color: var(--purple); }
+
+    /* ── Empty states ── */
+    .empty-hint { font-size: 12px; color: var(--muted); font-style: italic; padding: 8px 0; }
+  </style>
+</head>
+<body>
+
+<div id="stars"></div>
+
+<div class="page">
+  <header>
+    <div class="header-title">CI/CD Pipeline Game</div>
+    <div class="header-right">
+      <div class="player-bar" id="playerBar"></div>
+      <button class="btn-reset" onclick="resetGame()">↺ Reset</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- LEFT: PR List -->
+    <div class="col col-left" id="colLeft">
+      <div class="col-header">Pull Requests</div>
+      <button class="btn-create" id="btnCreate" onclick="createPR()">+ Create PR</button>
+      <div id="prList"></div>
+    </div>
+
+    <!-- CENTER: Pipeline -->
+    <div class="col" id="colCenter">
+      <div class="col-header">Pipeline</div>
+      <div class="pipeline" id="pipeline"></div>
+      <div class="merged-zone" id="mergedZone" style="display:none">
+        <div class="merged-zone-header">✓ Merged</div>
+        <div class="merged-tokens" id="mergedTokens"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Dev Env + Log -->
+    <div class="col" id="colRight">
+      <div class="col-header">Environment</div>
+      <div class="dev-env-card" id="devEnvCard">
+        <div class="dev-env-header">
+          <span class="dev-env-icon">🖥️</span>
+          <span class="dev-env-title">Development</span>
+          <span class="status-dot" id="devDot"></span>
+        </div>
+        <div class="dev-env-status" id="devStatus">Idle — no deployment</div>
+        <div class="dev-env-pr" id="devPrInfo"></div>
+      </div>
+
+      <div id="trunkCard" style="background:var(--surface);border:1.5px solid rgba(16,185,129,.2);border-radius:12px;padding:12px 14px;margin-bottom:16px;">
+        <div style="font-size:12px;font-weight:700;color:var(--green);margin-bottom:6px;">🌿 Trunk (main)</div>
+        <div id="trunkContent" style="font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;">No merges yet</div>
+      </div>
+
+      <div style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;">Activity</div>
+      <div class="log-card">
+        <div class="log-header">Log</div>
+        <div class="log-body" id="logBody"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Constants ──────────────────────────────────────────────────────────────
+const STAGES = [
+  { index: 0, name: 'Checkout',              type: 'auto',   durationMs: 5000 },
+  { index: 1, name: 'Build',                 type: 'auto',   durationMs: 5000 },
+  { index: 2, name: 'Authorize to Deploy',   type: 'manual'                   },
+  { index: 3, name: 'Deploy to Development', type: 'auto',   durationMs: 5000, isDeployStage: true },
+  { index: 4, name: 'Test in Development',   type: 'auto',   durationMs: 5000 },
+  { index: 5, name: 'Manual Approval',       type: 'manual'                   },
+  { index: 6, name: 'Notify & Merge to Trunk', type: 'auto',   durationMs: 5000 },
+];
+
+const PLAYERS = [
+  { id: 'dev', name: 'Developer',       avatar: '👨‍💻', roleBadge: 'DEV'   },
+  { id: 'qa',  name: 'Tester',          avatar: '🧪', roleBadge: 'QA'    },
+  { id: 'ops', name: 'DevOps Engineer', avatar: '⚙️', roleBadge: 'DEVOPS'},
+];
+
+// ── State ──────────────────────────────────────────────────────────────────
+let state = initState();
+
+function initState() {
+  return {
+    activePlayerId: 'dev',
+    prCounter: 0,
+    prs: [],
+    trunk: [], // merged PR IDs in order — represents main branch
+    // Per-stage occupancy: only 1 PR can be IN a stage at a time (running or waiting)
+    stageOccupant: new Array(STAGES.length).fill(null), // prId | null
+    stageQueues: Array.from({ length: STAGES.length }, () => []), // prIds waiting to enter
+    devEnvironment: { deployedPrId: null, status: 'idle' },
+    startTime: Date.now(),
+  };
+}
+
+// ── Starfield ──────────────────────────────────────────────────────────────
+(function buildStars() {
+  const container = document.getElementById('stars');
+  for (let i = 0; i < 80; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2.5 + 0.5;
+    s.style.cssText = `
+      width:${size}px;height:${size}px;
+      left:${Math.random()*100}%;top:${Math.random()*100}%;
+      --dur:${(Math.random()*4+2).toFixed(1)}s;
+      --op:${(Math.random()*0.5+0.2).toFixed(2)};
+      animation-delay:${(Math.random()*6).toFixed(1)}s;
+    `;
+    container.appendChild(s);
+  }
+})();
+
+// ── Core Game Logic ────────────────────────────────────────────────────────
+function createPR() {
+  state.prCounter++;
+  const id = `pr-${state.prCounter}`;
+  const pr = {
+    id,
+    title: `Feature #${state.prCounter}`,
+    authorId: state.activePlayerId,
+    approvals: [],
+    stageIndex: -1,   // -1=open, 0-6=in pipeline, 7=merged, -2=aborted
+    stageStatus: 'idle', // idle|running|waiting|queued|done|aborted
+    stageApprovals: [],
+    progressStart: null,
+    progressDurationMs: 0,
+    stageTimerId: null,
+    includedPRs: [...state.trunk], // snapshot of trunk at PR creation time
+  };
+  state.prs.push(pr);
+  const author = PLAYERS.find(p => p.id === state.activePlayerId);
+  const trunkMsg = pr.includedPRs.length ? ` (includes trunk: ${pr.includedPRs.join(', ')})` : ' (clean trunk)';
+  addLog(`${author.avatar} ${author.name} opened ${id}: "${pr.title}"${trunkMsg}`, 'info');
+  render();
+}
+
+function approvePR(prId) {
+  const pr = getPR(prId);
+  if (!pr) return;
+  const playerId = state.activePlayerId;
+  if (pr.approvals.includes(playerId)) return;
+  pr.approvals.push(playerId);
+  const player = PLAYERS.find(p => p.id === playerId);
+  addLog(`${player.avatar} ${player.name} approved ${prId}`, 'action');
+
+  // Enter pipeline when at least one non-author has approved
+  if (pr.stageIndex === -1 && pr.approvals.some(id => id !== pr.authorId)) {
+    enterPipeline(prId);
+  } else {
+    render();
+  }
+}
+
+function enterPipeline(prId) {
+  addLog(`${prId} entered pipeline → Stage 0: ${STAGES[0].name}`, 'action');
+  runStage(prId, 0);
+}
+
+function runStage(prId, stageIdx) {
+  const pr = getPR(prId);
+  const stage = STAGES[stageIdx];
+  if (!stage || !pr) return;
+
+  pr.stageIndex = stageIdx;
+  pr.stageApprovals = [];
+
+  // ── Per-stage lock: only 1 PR can occupy a stage at a time ──
+  const occupant = state.stageOccupant[stageIdx];
+  if (occupant && occupant !== prId) {
+    pr.stageStatus = 'queued';
+    state.stageQueues[stageIdx].push(prId);
+    addLog(`${prId} queued for "${stage.name}" (${occupant} is there)`, 'warn');
+    render();
+    return;
+  }
+  state.stageOccupant[stageIdx] = prId;
+
+  if (stage.type === 'manual') {
+    pr.stageStatus = 'waiting';
+    addLog(`${prId} waiting for manual approval → ${stage.name}`, 'warn');
+    render();
+    return;
+  }
+
+  // Auto stage
+  if (stage.isDeployStage) {
+    updateDevEnv('deploying', prId);
+  }
+
+  pr.stageStatus = 'running';
+  pr.progressStart = Date.now();
+  pr.progressDurationMs = stage.durationMs;
+  addLog(`${prId} → [AUTO] ${stage.name} started`, 'action');
+  render();
+
+  pr.stageTimerId = setTimeout(() => {
+    completeStage(prId, stageIdx);
+  }, stage.durationMs);
+}
+
+function approveStage(prId) {
+  const pr = getPR(prId);
+  if (!pr || pr.stageStatus !== 'waiting') return;
+  const stage = STAGES[pr.stageIndex];
+  if (!stage || stage.type !== 'manual') return;
+
+  const playerId = state.activePlayerId;
+  if (pr.stageApprovals.includes(playerId)) return;
+  pr.stageApprovals.push(playerId);
+  const player = PLAYERS.find(p => p.id === playerId);
+  addLog(`${player.avatar} ${player.name} approved stage "${stage.name}" for ${prId}`, 'action');
+
+  completeStage(prId, pr.stageIndex);
+}
+
+function abortPR(prId) {
+  const pr = getPR(prId);
+  if (!pr || pr.stageIndex < 0 || pr.stageIndex >= 7) return; // not in pipeline
+
+  const stageIdx = pr.stageIndex;
+  const stage = STAGES[stageIdx];
+
+  // Clear running timer
+  if (pr.stageTimerId) {
+    clearTimeout(pr.stageTimerId);
+    pr.stageTimerId = null;
+  }
+
+  if (state.stageOccupant[stageIdx] === prId) {
+    // This PR owns the stage — release it and unblock the queue
+    state.stageOccupant[stageIdx] = null;
+    drainStageQueue(stageIdx);
+  } else {
+    // PR was queued — remove from queue
+    const q = state.stageQueues[stageIdx];
+    const idx = q.indexOf(prId);
+    if (idx !== -1) q.splice(idx, 1);
+  }
+
+  // Reset dev env if aborted from deploy stage
+  if (stage && stage.isDeployStage && pr.stageStatus === 'running') {
+    updateDevEnv('idle', null);
+  }
+
+  pr.stageIndex = -2;
+  pr.stageStatus = 'aborted';
+  pr.progressStart = null;
+
+  const player = PLAYERS.find(p => p.id === state.activePlayerId);
+  addLog(`${player.avatar} ${player.name} aborted ${prId}`, 'warn');
+  render();
+}
+
+function completeStage(prId, stageIdx) {
+  const pr = getPR(prId);
+  if (!pr) return;
+  const stage = STAGES[stageIdx];
+
+  pr.stageTimerId = null;
+  pr.progressStart = null;
+
+  // Release this stage's occupant slot and unblock queue
+  if (state.stageOccupant[stageIdx] === prId) {
+    state.stageOccupant[stageIdx] = null;
+    drainStageQueue(stageIdx);
+  }
+
+  // Deploy stage finished — update dev env
+  if (stage && stage.isDeployStage) {
+    updateDevEnv('live', prId);
+    addLog(`${prId} deployed to Dev environment`, 'deploy');
+  }
+
+  if (stageIdx >= STAGES.length - 1) {
+    mergePR(prId);
+    return;
+  }
+
+  addLog(`${prId} completed "${stage.name}" → next stage`, 'success');
+  pr.stageStatus = 'idle';
+  runStage(prId, stageIdx + 1);
+}
+
+// Unblock the next queued PR for a stage once its slot is free
+function drainStageQueue(stageIdx) {
+  const queue = state.stageQueues[stageIdx];
+  if (queue.length === 0) return;
+  const nextId = queue.shift();
+  const nextPr = getPR(nextId);
+  if (!nextPr || nextPr.stageStatus === 'aborted') {
+    drainStageQueue(stageIdx); // skip if aborted, try next
+    return;
+  }
+  nextPr.stageStatus = 'idle';
+  setTimeout(() => runStage(nextId, stageIdx), 50);
+}
+
+function mergePR(prId) {
+  const pr = getPR(prId);
+  if (!pr) return;
+  pr.stageIndex = 7;
+  pr.stageStatus = 'done';
+  pr.stageTimerId = null;
+  pr.progressStart = null;
+  state.trunk.push(prId); // add to trunk
+  addLog(`✓ ${prId} merged into trunk!`, 'success');
+  addLog(`Trunk now includes: ${state.trunk.join(', ')}`, 'info');
+  render();
+}
+
+function setActivePlayer(id) {
+  state.activePlayerId = id;
+  const player = PLAYERS.find(p => p.id === id);
+  addLog(`Active player → ${player.avatar} ${player.name}`, 'info');
+  render();
+}
+
+function resetGame() {
+  state.prs.forEach(pr => { if (pr.stageTimerId) clearTimeout(pr.stageTimerId); });
+  state = initState();
+  document.getElementById('logBody').innerHTML = '';
+  addLog('Game reset. Ready to play!', 'info');
+  render();
+}
+
+function getPR(prId) {
+  return state.prs.find(p => p.id === prId) || null;
+}
+
+function updateDevEnv(status, prId) {
+  state.devEnvironment.status = status;
+  state.devEnvironment.deployedPrId = status === 'idle' ? null : prId;
+  renderDevEnv();
+}
+
+// ── Render ─────────────────────────────────────────────────────────────────
+function render() {
+  renderPlayerBar();
+  renderPRList();
+  renderPipeline();
+  renderDevEnv();
+  renderTrunk();
+}
+
+function renderTrunk() {
+  const el = document.getElementById('trunkContent');
+  if (!el) return;
+  if (state.trunk.length === 0) {
+    el.textContent = 'No merges yet';
+  } else {
+    el.innerHTML = state.trunk.map(id => `<span style="display:inline-block;background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);border-radius:4px;padding:1px 6px;margin:2px;color:var(--green)">${id}</span>`).join('');
+  }
+}
+
+function renderPlayerBar() {
+  const bar = document.getElementById('playerBar');
+  bar.innerHTML = PLAYERS.map(p => `
+    <div class="player-chip ${p.id === state.activePlayerId ? 'active' : ''}"
+         onclick="setActivePlayer('${p.id}')">
+      <span>${p.avatar}</span>
+      <span>${p.name}</span>
+    </div>
+  `).join('');
+}
+
+function renderPRList() {
+  const list = document.getElementById('prList');
+  if (state.prs.length === 0) {
+    list.innerHTML = '<div class="empty-hint">No PRs yet — click "+ Create PR"</div>';
+    return;
+  }
+  list.innerHTML = state.prs.map(pr => renderPRCard(pr)).join('');
+}
+
+function renderPRCard(pr) {
+  const isAborted  = pr.stageIndex === -2;
+  const isMerged   = pr.stageIndex === 7;
+  const inPipeline = pr.stageIndex >= 0 && !isMerged;
+  const authorPlayer = PLAYERS.find(p => p.id === pr.authorId);
+  const approvalAvatars = pr.approvals.map(id => PLAYERS.find(p => p.id === id)?.avatar || id).join(' ');
+
+  let statusLabel = 'Open';
+  let statusClass = 'open';
+  if (isAborted)   { statusLabel = 'Aborted';     statusClass = 'aborted';  }
+  else if (isMerged)    { statusLabel = 'Merged';      statusClass = 'merged';   }
+  else if (inPipeline)  { statusLabel = 'In Pipeline'; statusClass = 'pipeline'; }
+
+  let cardClass = 'pr-card';
+  if (inPipeline) cardClass += ' in-pipeline';
+  if (isMerged)   cardClass += ' merged';
+  if (isAborted)  cardClass += ' aborted';
+
+  let actions = '';
+  if (!isMerged && !isAborted) {
+    const alreadyApprovedPR = pr.approvals.includes(state.activePlayerId);
+
+    if (pr.stageIndex === -1) {
+      actions += `<button class="btn-pr-action" onclick="approvePR('${pr.id}')"
+        ${alreadyApprovedPR ? 'disabled' : ''}>
+        ${alreadyApprovedPR ? '✓ Approved by you' : '👍 Approve PR'}
+      </button>`;
+    }
+
+    if (inPipeline && pr.stageStatus === 'waiting') {
+      const stage = STAGES[pr.stageIndex];
+      const alreadyApprovedStage = pr.stageApprovals.includes(state.activePlayerId);
+      actions += `<button class="btn-pr-action approve-stage" onclick="approveStage('${pr.id}')"
+        ${alreadyApprovedStage ? 'disabled' : ''}>
+        ${alreadyApprovedStage ? '✓ Stage approved by you' : `✔ Approve: ${stage?.name || 'Stage'}`}
+      </button>`;
+    }
+
+    if (inPipeline && pr.stageStatus === 'queued') {
+      const stage = STAGES[pr.stageIndex];
+      actions += `<button class="btn-pr-action" disabled>⏳ Queued: ${stage?.name || 'stage'}</button>`;
+    }
+
+    // Abort button — available for any PR currently in the pipeline
+    if (inPipeline) {
+      actions += `<button class="btn-pr-action abort" onclick="abortPR('${pr.id}')">✕ Abort</button>`;
+    }
+  }
+
+  let stageInfo = '';
+  if (inPipeline && pr.stageIndex >= 0) {
+    const s = STAGES[pr.stageIndex];
+    if (s) stageInfo = `<div class="pr-stage-info">Stage ${pr.stageIndex}: ${s.name} — ${pr.stageStatus}</div>`;
+  }
+
+  return `
+    <div class="${cardClass}">
+      <div class="pr-card-header">
+        <span class="pr-id">${pr.id}</span>
+        <span class="pr-status-badge ${statusClass}">${statusLabel}</span>
+      </div>
+      <div class="pr-title">${pr.title}</div>
+      <div class="pr-author">by ${authorPlayer?.avatar} ${authorPlayer?.name}</div>
+      ${pr.approvals.length ? `<div class="pr-approvals">Approved by: ${approvalAvatars}</div>` : ''}
+      ${pr.includedPRs.length ? `<div class="pr-approvals" title="Changes from trunk at creation time">Includes trunk: ${pr.includedPRs.join(', ')}</div>` : ''}
+      ${stageInfo}
+      ${actions}
+    </div>
+  `;
+}
+
+function renderPipeline() {
+  const pipelineEl = document.getElementById('pipeline');
+  const activePRs = state.prs.filter(pr => pr.stageIndex >= 0 && pr.stageIndex < 7);
+  const mergedPRs  = state.prs.filter(pr => pr.stageIndex === 7);
+
+  pipelineEl.innerHTML = STAGES.map((stage, i) => {
+    const tokensInStage = activePRs.filter(pr => pr.stageIndex === i);
+    const hasRunning = tokensInStage.some(pr => pr.stageStatus === 'running');
+    const hasWaiting = tokensInStage.some(pr => pr.stageStatus === 'waiting');
+    const hasQueued  = tokensInStage.some(pr => pr.stageStatus === 'queued');
+
+    let laneClass = 'stage-lane';
+    if (hasRunning) laneClass += ' has-running';
+    else if (hasWaiting) laneClass += ' has-waiting';
+    else if (hasQueued)  laneClass += ' has-queued';
+
+    let dotClass = 'stage-dot';
+    if (stage.isDeployStage) dotClass += ' deploy';
+    else if (stage.type === 'auto') dotClass += ' auto';
+    else dotClass += ' manual';
+
+    const tokens = tokensInStage.map(pr => renderToken(pr)).join('');
+    const typeLabel = stage.type === 'manual' ? 'Manual' : 'Auto';
+    const isLast = i === STAGES.length - 1;
+
+    return `
+      <div class="stage-row">
+        <div class="stage-connector">
+          <div class="${dotClass}"></div>
+          ${!isLast ? '<div class="stage-line"></div>' : ''}
+        </div>
+        <div class="${laneClass}">
+          <div class="stage-lane-header">
+            <span class="stage-name">${stage.name}</span>
+            <span class="stage-type-badge ${stage.type}">${typeLabel}</span>
+          </div>
+          <div class="stage-tokens" id="stage-tokens-${i}">
+            ${tokens || '<span class="empty-hint" style="font-size:11px">—</span>'}
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  // Merged zone
+  const mergedZone   = document.getElementById('mergedZone');
+  const mergedTokens = document.getElementById('mergedTokens');
+  if (mergedPRs.length > 0) {
+    mergedZone.style.display = '';
+    mergedTokens.innerHTML = mergedPRs.map(pr =>
+      `<span class="merged-token">${pr.id}</span>`
+    ).join('');
+  } else {
+    mergedZone.style.display = 'none';
+  }
+}
+
+function renderToken(pr) {
+  const statusClass = pr.stageStatus;
+  const statusLabel = {
+    running: 'Running', waiting: 'Waiting', queued: 'Queued', done: 'Done', idle: '', aborted: 'Aborted'
+  }[pr.stageStatus] || '';
+  return `
+    <div class="pr-token ${statusClass}" id="token-${pr.id}">
+      <span class="token-id">${pr.id}</span>
+      <span class="token-status ${statusClass}">${statusLabel}</span>
+      <div class="token-progress" id="progress-${pr.id}" style="width:0%"></div>
+    </div>
+  `;
+}
+
+function renderDevEnv() {
+  const env = state.devEnvironment;
+  const card     = document.getElementById('devEnvCard');
+  const dot      = document.getElementById('devDot');
+  const statusEl = document.getElementById('devStatus');
+  const prInfoEl = document.getElementById('devPrInfo');
+
+  card.className = 'dev-env-card';
+  dot.className  = 'status-dot';
+
+  if (env.status === 'deploying') {
+    card.classList.add('deploying');
+    dot.classList.add('deploying');
+    statusEl.textContent = 'Deploying…';
+    prInfoEl.textContent = env.deployedPrId || '';
+  } else if (env.status === 'live') {
+    card.classList.add('live');
+    dot.classList.add('live');
+    statusEl.textContent = 'Live';
+    prInfoEl.textContent = env.deployedPrId ? `Current: ${env.deployedPrId}` : '';
+  } else {
+    statusEl.textContent = 'Idle — no deployment';
+    prInfoEl.textContent = '';
+  }
+}
+
+// ── Log ────────────────────────────────────────────────────────────────────
+function addLog(msg, cls = 'info') {
+  const body = document.getElementById('logBody');
+  const now  = new Date();
+  const time = `${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+  const entry = document.createElement('div');
+  entry.className = `log-entry ${cls}`;
+  entry.innerHTML = `<span class="log-time">${time}</span><span class="log-msg">${msg}</span>`;
+  body.appendChild(entry);
+  body.scrollTop = body.scrollHeight;
+}
+
+// ── Progress Bar rAF loop ─────────────────────────────────────────────────
+function tickProgressBars() {
+  const now = Date.now();
+  state.prs.forEach(pr => {
+    if (pr.stageStatus === 'running' && pr.progressStart && pr.progressDurationMs) {
+      const elapsed = now - pr.progressStart;
+      const pct = Math.min(100, (elapsed / pr.progressDurationMs) * 100);
+      const el = document.getElementById(`progress-${pr.id}`);
+      if (el) el.style.width = pct + '%';
+    }
+  });
+  requestAnimationFrame(tickProgressBars);
+}
+
+// ── Init ───────────────────────────────────────────────────────────────────
+addLog('Game started. Select a player and create a PR!', 'info');
+render();
+requestAnimationFrame(tickProgressBars);
+</script>
+</body>
+</html>

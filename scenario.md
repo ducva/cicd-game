@@ -1,0 +1,24 @@
+We build a game to simulate a CI/CD pipeline. The game will have the following components:
+
+- The pipeline: A series of stages that represent the CI/CD process. The pipeline includes below stages:
+  - Checkout (Auto)
+  - Build (Auto)
+  - Authorize to deploy (Manual)
+  - Deploy to Development environment (Auto)
+  - Test in Development environment (Auto)
+  - Manual Approval (Manual)
+  - Notify Stakeholders and Merge to trunk (Auto)
+- The environments: Different environments where the code will be deployed (Development).
+- The trunk: the main branch which contains all the code. Once the PR got merged, the PR will be included into Trunk, and next PR create from Trunk will include the changes from the merged PR.
+- The players: Each player will take on a role in the pipeline (e.g., Developer, Tester, DevOps Engineer).
+  - Player can take some action on PR:
+    - Create PR 
+    - Approve PR
+  - Player can also take some action on pipeline:
+    - Approve a manual Stage
+    - Abort execution of a PR in the pipeline
+- The PR: A pull request that represents a change to the codebase. The PR will go through the pipeline stages and players will have to perform actions based on their roles. At 1 time, can have multiple PRs, but only 1 PR can be deploy to an environment at a time.
+  - Each PR will include all existsing changes in the trunk at the time of creation. If a PR is created after another PR is merged, the new PR will include the changes from the merged PR.
+  - In the pipeline, only 1 PR can be in a stage at a time. If a PR is in a stage, other PRs will have to wait until the stage is free.
+  - If the PR goes to an Auto stage, it will automatically move to the next stage after a certain amount of time (5s)
+  - If the PR goes to a Manual stage, it will wait for a player to perform the required action (e.g., approve the PR) before moving to the next stage.
