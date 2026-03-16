@@ -347,9 +347,8 @@ const STAGES = [
 ];
 
 const PLAYERS = [
-  { id: 'dev', name: 'Developer',       avatar: '👨‍💻', roleBadge: 'DEV'   },
-  { id: 'qa',  name: 'Tester',          avatar: '🧪', roleBadge: 'QA'    },
-  { id: 'ops', name: 'DevOps Engineer', avatar: '⚙️', roleBadge: 'DEVOPS'},
+  { id: 'dev', name: 'Developer', avatar: '👨‍💻', roleBadge: 'DEV' },
+  { id: 'qa',  name: 'Tester',   avatar: '🧪', roleBadge: 'QA'  },
 ];
 
 // ── State ──────────────────────────────────────────────────────────────────
@@ -389,6 +388,10 @@ function initState() {
 
 // ── Core Game Logic ────────────────────────────────────────────────────────
 function createPR() {
+  if (state.activePlayerId !== 'dev') {
+    addLog('Only a Developer can create a PR.', 'warn');
+    return;
+  }
   state.prCounter++;
   const id = `pr-${state.prCounter}`;
   const pr = {
@@ -420,8 +423,8 @@ function approvePR(prId) {
   const player = PLAYERS.find(p => p.id === playerId);
   addLog(`${player.avatar} ${player.name} approved ${prId}`, 'action');
 
-  // Enter pipeline when at least one non-author has approved
-  if (pr.stageIndex === -1 && pr.approvals.some(id => id !== pr.authorId)) {
+  // Enter pipeline once Developer has approved (Tester approval is optional)
+  if (pr.stageIndex === -1 && pr.approvals.includes('dev')) {
     enterPipeline(prId);
   } else {
     render();
@@ -641,6 +644,14 @@ function renderPlayerBar() {
 }
 
 function renderPRList() {
+  const isDev = state.activePlayerId === 'dev';
+  const btn = document.getElementById('btnCreate');
+  if (btn) {
+    btn.disabled = !isDev;
+    btn.title = isDev ? '' : 'Only a Developer can create a PR';
+    btn.style.opacity = isDev ? '' : '0.4';
+    btn.style.cursor = isDev ? '' : 'not-allowed';
+  }
   const list = document.getElementById('prList');
   if (state.prs.length === 0) {
     list.innerHTML = '<div class="empty-hint">No PRs yet — click "+ Create PR"</div>';
@@ -672,10 +683,19 @@ function renderPRCard(pr) {
     const alreadyApprovedPR = pr.approvals.includes(state.activePlayerId);
 
     if (pr.stageIndex === -1) {
+      const devApproved = pr.approvals.includes('dev');
+      const approveLabel = alreadyApprovedPR ? '✓ Approved by you' : '👍 Approve PR';
+      const approveTitle = !devApproved && state.activePlayerId !== 'dev'
+        ? 'PR will enter pipeline once Developer approves' : '';
       actions += `<button class="btn-pr-action" onclick="approvePR('${pr.id}')"
-        ${alreadyApprovedPR ? 'disabled' : ''}>
-        ${alreadyApprovedPR ? '✓ Approved by you' : '👍 Approve PR'}
+        ${alreadyApprovedPR ? 'disabled' : ''} title="${approveTitle}">
+        ${approveLabel}
       </button>`;
+      if (!devApproved) {
+        actions += `<div style="font-size:10px;color:var(--muted);margin-top:3px;padding:0 2px;">
+          ⚠ Waiting for Developer approval to enter pipeline
+        </div>`;
+      }
     }
 
     if (inPipeline && pr.stageStatus === 'waiting') {

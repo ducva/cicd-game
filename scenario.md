@@ -10,10 +10,10 @@ We build a game to simulate a CI/CD pipeline. The game will have the following c
   - Notify Stakeholders and Merge to trunk (Auto)
 - The environments: Different environments where the code will be deployed (Development).
 - The trunk: the main branch which contains all the code. Once the PR got merged, the PR will be included into Trunk, and next PR create from Trunk will include the changes from the merged PR.
-- The players: Each player will take on a role in the pipeline (e.g., Developer, Tester, DevOps Engineer).
+- The players: Each player will take on a role in the pipeline (Developer, Tester).
   - Player can take some action on PR:
-    - Create PR 
-    - Approve PR
+    - Create PR: Only Developer can create a PR. 
+    - Approve PR: Only Developer can Approve PR. After Developer approves a PR, the PR will enter the pipeline. Tester can also approve a PR, but it is not required for the PR to enter the pipeline.
   - Player can also take some action on pipeline:
     - Approve a manual Stage
     - Abort execution of a PR in the pipeline
