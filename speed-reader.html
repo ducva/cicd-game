@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Speed Reader</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #252836;
+    --border: #2e3348;
+    --accent: #6c63ff;
+    --accent2: #ff6584;
+    --text: #e8eaf6;
+    --muted: #8b92b8;
+    --highlight-bg: #6c63ff33;
+    --highlight-border: #6c63ff;
+    --word-color: #ffffff;
+    --pivot-color: #ff6584;
+  }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+  }
+
+  /* ── Header ── */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 28px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    flex-shrink: 0;
+  }
+  .logo { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.5px; }
+  .logo span { color: var(--accent); }
+  .stats-bar { display: flex; gap: 24px; font-size: 0.8rem; color: var(--muted); }
+  .stat strong { color: var(--text); }
+
+  /* ── Main layout ── */
+  main {
+    flex: 1;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: 0;
+    overflow: hidden;
+  }
+
+  /* ── Input section ── */
+  .input-section {
+    padding: 20px 28px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  .input-section textarea {
+    flex: 1;
+    min-width: 240px;
+    height: 90px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 0.9rem;
+    padding: 10px 14px;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.2s;
+    font-family: inherit;
+  }
+  .input-section textarea:focus { border-color: var(--accent); }
+  .input-section textarea::placeholder { color: var(--muted); }
+
+  .input-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 18px;
+    border-radius: 7px;
+    border: none;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: filter 0.15s, transform 0.1s;
+    white-space: nowrap;
+  }
+  .btn:hover { filter: brightness(1.15); }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-ghost { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+  .btn-file { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+  .btn-danger { background: #ff4a6e22; color: #ff6584; border: 1px solid #ff658440; }
+
+  #file-input { display: none; }
+
+  /* ── Reader section ── */
+  .reader-section {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    overflow: hidden;
+  }
+
+  /* ── RSVP display ── */
+  .rsvp-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px;
+    gap: 20px;
+    border-right: 1px solid var(--border);
+  }
+
+  .rsvp-box {
+    position: relative;
+    width: 100%;
+    max-width: 560px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 40px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 140px;
+    overflow: hidden;
+  }
+  .rsvp-box::before,
+  .rsvp-box::after {
+    content: '';
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 2px;
+    background: var(--border);
+  }
+  /* pivot guide lines */
+  .rsvp-box::before { left: calc(50% - 1px); }
+
+  .rsvp-word {
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--word-color);
+    text-align: center;
+    transition: opacity 0.05s;
+    white-space: nowrap;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* highlight the optimal recognition point (ORP) */
+  .rsvp-word .orp { color: var(--pivot-color); }
+
+  .rsvp-placeholder {
+    font-size: 1.1rem;
+    color: var(--muted);
+    text-align: center;
+    line-height: 1.6;
+  }
+
+  /* Progress bar */
+  .progress-wrap {
+    width: 100%;
+    max-width: 560px;
+  }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .progress-track {
+    width: 100%;
+    height: 6px;
+    background: var(--surface2);
+    border-radius: 99px;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 99px;
+    transition: width 0.1s linear;
+    width: 0%;
+  }
+
+  /* Controls */
+  .controls {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    max-width: 560px;
+  }
+
+  .playback-btns {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .btn-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    flex-shrink: 0;
+  }
+  .btn-icon:hover { background: var(--surface); border-color: var(--accent); }
+  .btn-icon:active { transform: scale(0.93); }
+  .btn-icon.play-pause {
+    width: 56px; height: 56px; font-size: 1.3rem;
+    background: var(--accent); border-color: var(--accent); color: #fff;
+  }
+  .btn-icon.play-pause:hover { filter: brightness(1.15); }
+
+  .wpm-control {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+  }
+  .wpm-control label { font-size: 0.8rem; color: var(--muted); white-space: nowrap; flex-shrink: 0; }
+  .wpm-control input[type=range] {
+    flex: 1;
+    -webkit-appearance: none;
+    height: 4px;
+    background: var(--surface2);
+    border-radius: 99px;
+    outline: none;
+    cursor: pointer;
+  }
+  .wpm-control input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+    box-shadow: 0 0 0 3px var(--bg);
+  }
+  .wpm-value {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--accent);
+    min-width: 52px;
+    text-align: right;
+  }
+
+  .chunk-control {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .chunk-control label { font-size: 0.8rem; color: var(--muted); }
+  .chunk-btn {
+    padding: 4px 12px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .chunk-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  /* ── Context panel ── */
+  .context-panel {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .panel-header {
+    padding: 12px 16px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .context-text {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    line-height: 1.9;
+    font-size: 0.9rem;
+    color: var(--muted);
+    word-break: break-word;
+  }
+  .context-text::-webkit-scrollbar { width: 5px; }
+  .context-text::-webkit-scrollbar-track { background: transparent; }
+  .context-text::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+  .context-word {
+    display: inline;
+    border-radius: 3px;
+    transition: background 0.1s;
+  }
+  .context-word.current {
+    background: var(--highlight-bg);
+    color: var(--text);
+    outline: 1px solid var(--highlight-border);
+    border-radius: 3px;
+    font-weight: 600;
+  }
+  .context-word.past { color: var(--text); opacity: 0.55; }
+
+  /* ── Empty state ── */
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    height: 100%;
+    color: var(--muted);
+    font-size: 0.9rem;
+    padding: 24px;
+    text-align: center;
+  }
+  .empty-icon { font-size: 2.5rem; opacity: 0.4; }
+
+  /* ── Finish overlay ── */
+  .finish-msg {
+    display: none;
+    position: absolute;
+    inset: 0;
+    background: #0f111799;
+    backdrop-filter: blur(4px);
+    border-radius: 16px;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .finish-msg.visible { display: flex; }
+
+  /* ── Responsive ── */
+  @media (max-width: 700px) {
+    .reader-section { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
+    .context-panel { max-height: 200px; border-top: 1px solid var(--border); border-right: none; }
+    .rsvp-area { border-right: none; }
+    header { padding: 12px 16px; }
+    .input-section { padding: 14px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Speed<span>Read</span></div>
+  <div class="stats-bar">
+    <div class="stat">Words: <strong id="stat-total">0</strong></div>
+    <div class="stat">Position: <strong id="stat-pos">0</strong></div>
+    <div class="stat">~Time left: <strong id="stat-time">—</strong></div>
+  </div>
+</header>
+
+<main>
+  <!-- Input area -->
+  <div class="input-section">
+    <textarea id="text-input" placeholder="Paste your text here…"></textarea>
+    <div class="input-buttons">
+      <label class="btn btn-file" for="file-input">📂 Open File</label>
+      <input type="file" id="file-input" accept=".txt,.md,.epub,.html,.htm">
+      <button class="btn btn-primary" id="load-btn">▶ Load Text</button>
+      <button class="btn btn-ghost" id="sample-btn">📖 Sample</button>
+      <button class="btn btn-danger" id="clear-btn">✕ Clear</button>
+    </div>
+  </div>
+
+  <!-- Reader -->
+  <div class="reader-section">
+    <!-- RSVP + controls -->
+    <div class="rsvp-area">
+      <div class="rsvp-box" id="rsvp-box">
+        <div class="rsvp-placeholder" id="rsvp-placeholder">
+          Paste text or open a file,<br>then press Load Text to begin.
+        </div>
+        <div class="rsvp-word" id="rsvp-word" style="display:none"></div>
+        <div class="finish-msg" id="finish-msg">
+          <span>🎉</span>
+          <span>Reading complete!</span>
+          <small style="font-weight:400;color:var(--muted);font-size:0.8rem">Press restart to go again</small>
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span>Progress</span>
+          <span id="progress-pct">0%</span>
+        </div>
+        <div class="progress-track" id="progress-track">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <!-- WPM -->
+        <div class="wpm-control">
+          <label>Speed</label>
+          <input type="range" id="wpm-slider" min="100" max="1000" step="25" value="300">
+          <span class="wpm-value"><span id="wpm-display">300</span> WPM</span>
+        </div>
+
+        <!-- Chunk size -->
+        <div class="chunk-control">
+          <label>Words at a time:</label>
+          <button class="chunk-btn active" data-chunk="1">1</button>
+          <button class="chunk-btn" data-chunk="2">2</button>
+          <button class="chunk-btn" data-chunk="3">3</button>
+        </div>
+
+        <!-- Playback -->
+        <div class="playback-btns">
+          <button class="btn-icon" id="restart-btn" title="Restart">⏮</button>
+          <button class="btn-icon" id="back-btn" title="Back 5 words">⏪</button>
+          <button class="btn-icon play-pause" id="play-btn" title="Play / Pause">▶</button>
+          <button class="btn-icon" id="fwd-btn" title="Forward 5 words">⏩</button>
+          <button class="btn-icon" id="end-btn" title="Go to end">⏭</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Context panel -->
+    <div class="context-panel">
+      <div class="panel-header">
+        <span>Context View</span>
+        <span id="context-empty-label" style="font-size:0.7rem;opacity:0.6">no text loaded</span>
+      </div>
+      <div class="context-text" id="context-text">
+        <div class="empty-state">
+          <div class="empty-icon">📄</div>
+          <div>Your text will appear here with the current word highlighted.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+// ── State ──────────────────────────────────────────────────────────────────
+const state = {
+  words: [],
+  index: 0,
+  wpm: 300,
+  chunkSize: 1,
+  playing: false,
+  timer: null,
+};
+
+// ── DOM refs ───────────────────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const textInput    = $('text-input');
+const fileInput    = $('file-input');
+const loadBtn      = $('load-btn');
+const sampleBtn    = $('sample-btn');
+const clearBtn     = $('clear-btn');
+const rsvpWord     = $('rsvp-word');
+const rsvpPlaceholder = $('rsvp-placeholder');
+const finishMsg    = $('finish-msg');
+const playBtn      = $('play-btn');
+const restartBtn   = $('restart-btn');
+const backBtn      = $('back-btn');
+const fwdBtn       = $('fwd-btn');
+const endBtn       = $('end-btn');
+const wpmSlider    = $('wpm-slider');
+const wpmDisplay   = $('wpm-display');
+const progressFill = $('progress-fill');
+const progressTrack= $('progress-track');
+const contextText  = $('context-text');
+const statTotal    = $('stat-total');
+const statPos      = $('stat-pos');
+const statTime     = $('stat-time');
+const progressPct  = $('progress-pct');
+const contextEmptyLabel = $('context-empty-label');
+
+// ── Sample text ────────────────────────────────────────────────────────────
+const SAMPLE = `The human brain is a remarkable organ, capable of processing information at extraordinary speeds. Speed reading is a technique that harnesses this potential by training the eye and mind to absorb text more efficiently. Traditional reading habits, such as subvocalizing each word in your head, can significantly slow down your reading pace. By learning to suppress this inner voice and to recognize words as visual shapes rather than sounds, you can dramatically increase your reading speed without sacrificing comprehension.
+
+One of the most effective methods for speed reading is Rapid Serial Visual Presentation, or RSVP. This technique displays words one at a time in a fixed location on screen, eliminating the need for your eyes to scan across the page. Research has shown that eye movement accounts for a substantial portion of reading time, so removing it allows the brain to focus purely on processing meaning.
+
+Practice is the key to mastering speed reading. Start at a comfortable speed and gradually increase the words per minute as your brain adapts. Over time, you will find that your comprehension improves and you can absorb entire concepts from a single glance at a word or short phrase. The journey to faster reading is both a mental and a visual exercise, rewarding patience with remarkable results.`;
+
+// ── Text parsing ───────────────────────────────────────────────────────────
+function tokenize(text) {
+  // Keep punctuation attached to words; split on whitespace
+  return text.trim().split(/\s+/).filter(Boolean);
+}
+
+function loadText(text) {
+  if (!text.trim()) return;
+  state.words = tokenize(text);
+  state.index  = 0;
+  state.playing = false;
+  clearInterval(state.timer);
+  playBtn.textContent = '▶';
+  finishMsg.classList.remove('visible');
+  renderContext();
+  showWord();
+  updateStats();
+  contextEmptyLabel.textContent = state.words.length + ' words';
+  rsvpPlaceholder.style.display = 'none';
+  rsvpWord.style.display = '';
+}
+
+// ── ORP (Optimal Recognition Point) highlighting ──────────────────────────
+function orpIndex(word) {
+  const len = word.replace(/[^a-zA-Z0-9]/g, '').length;
+  if (len <= 1) return 0;
+  if (len <= 5) return 1;
+  if (len <= 9) return 2;
+  if (len <= 13) return 3;
+  return 4;
+}
+
+function renderWordWithORP(chunk) {
+  // For chunks, just bold the first word; ORP applies to single words
+  if (state.chunkSize === 1) {
+    const w = chunk;
+    const i = orpIndex(w);
+    const pre  = w.slice(0, i);
+    const pivot= w.slice(i, i + 1);
+    const post = w.slice(i + 1);
+    return `${pre}<span class="orp">${pivot}</span>${post}`;
+  }
+  return chunk;
+}
+
+// ── Display ────────────────────────────────────────────────────────────────
+function showWord() {
+  if (!state.words.length) return;
+  const end = Math.min(state.index + state.chunkSize, state.words.length);
+  const chunk = state.words.slice(state.index, end).join(' ');
+  rsvpWord.innerHTML = renderWordWithORP(chunk);
+  updateProgress();
+  scrollContextToWord(state.index);
+}
+
+function updateProgress() {
+  const total = state.words.length;
+  const pct = total ? Math.round((state.index / total) * 100) : 0;
+  progressFill.style.width = pct + '%';
+  progressPct.textContent = pct + '%';
+}
+
+function updateStats() {
+  const total = state.words.length;
+  statTotal.textContent = total;
+  statPos.textContent = state.index + 1;
+  const remaining = total - state.index;
+  const minutes = remaining / state.wpm;
+  if (minutes < 0.1) {
+    statTime.textContent = '<1s';
+  } else if (minutes < 1) {
+    statTime.textContent = Math.round(minutes * 60) + 's';
+  } else {
+    statTime.textContent = minutes.toFixed(1) + 'm';
+  }
+}
+
+// ── Context rendering ──────────────────────────────────────────────────────
+function renderContext() {
+  if (!state.words.length) {
+    contextText.innerHTML = `<div class="empty-state"><div class="empty-icon">📄</div><div>Your text will appear here with the current word highlighted.</div></div>`;
+    return;
+  }
+  const spans = state.words.map((w, i) =>
+    `<span class="context-word" id="cw-${i}">${escapeHtml(w)}</span> `
+  ).join('');
+  contextText.innerHTML = spans;
+  highlightContext(state.index);
+}
+
+function highlightContext(idx) {
+  // Remove old highlights
+  contextText.querySelectorAll('.current,.past').forEach(el => {
+    el.classList.remove('current', 'past');
+  });
+  // Mark past
+  for (let i = 0; i < idx; i++) {
+    const el = $('cw-' + i);
+    if (el) el.classList.add('past');
+  }
+  // Mark current chunk
+  for (let i = idx; i < Math.min(idx + state.chunkSize, state.words.length); i++) {
+    const el = $('cw-' + i);
+    if (el) el.classList.add('current');
+  }
+}
+
+function scrollContextToWord(idx) {
+  highlightContext(idx);
+  const el = $('cw-' + idx);
+  if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+}
+
+function escapeHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ── Playback ───────────────────────────────────────────────────────────────
+function getInterval() {
+  // ms per word (or chunk)
+  return Math.round((60 / state.wpm) * 1000 * state.chunkSize);
+}
+
+function startPlaying() {
+  if (!state.words.length) return;
+  if (state.index >= state.words.length) state.index = 0;
+  state.playing = true;
+  playBtn.textContent = '⏸';
+
+  function tick() {
+    if (!state.playing) return;
+    showWord();
+    updateStats();
+    state.index += state.chunkSize;
+    if (state.index >= state.words.length) {
+      state.index = state.words.length;
+      stopPlaying();
+      finishMsg.classList.add('visible');
+      updateStats();
+      return;
+    }
+    state.timer = setTimeout(tick, getInterval());
+  }
+  tick();
+}
+
+function stopPlaying() {
+  state.playing = false;
+  playBtn.textContent = '▶';
+  clearTimeout(state.timer);
+}
+
+function togglePlay() {
+  if (!state.words.length) return;
+  if (state.playing) stopPlaying();
+  else startPlaying();
+}
+
+// ── Controls ───────────────────────────────────────────────────────────────
+playBtn.addEventListener('click', togglePlay);
+
+restartBtn.addEventListener('click', () => {
+  stopPlaying();
+  state.index = 0;
+  finishMsg.classList.remove('visible');
+  if (state.words.length) { showWord(); updateStats(); highlightContext(0); }
+});
+
+backBtn.addEventListener('click', () => {
+  state.index = Math.max(0, state.index - 5 * state.chunkSize);
+  if (state.words.length) { showWord(); updateStats(); }
+});
+
+fwdBtn.addEventListener('click', () => {
+  state.index = Math.min(state.words.length - 1, state.index + 5 * state.chunkSize);
+  if (state.words.length) { showWord(); updateStats(); }
+});
+
+endBtn.addEventListener('click', () => {
+  state.index = Math.max(0, state.words.length - state.chunkSize);
+  if (state.words.length) { showWord(); updateStats(); }
+});
+
+wpmSlider.addEventListener('input', () => {
+  state.wpm = +wpmSlider.value;
+  wpmDisplay.textContent = state.wpm;
+  updateStats();
+  if (state.playing) { clearTimeout(state.timer); startPlaying(); }
+});
+
+document.querySelectorAll('.chunk-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.chunk-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.chunkSize = +btn.dataset.chunk;
+    if (state.words.length) showWord();
+  });
+});
+
+loadBtn.addEventListener('click', () => {
+  const t = textInput.value.trim();
+  if (t) { loadText(t); }
+});
+
+sampleBtn.addEventListener('click', () => {
+  textInput.value = SAMPLE;
+  loadText(SAMPLE);
+});
+
+clearBtn.addEventListener('click', () => {
+  stopPlaying();
+  textInput.value = '';
+  state.words = [];
+  state.index = 0;
+  rsvpWord.style.display = 'none';
+  rsvpPlaceholder.style.display = '';
+  finishMsg.classList.remove('visible');
+  renderContext();
+  updateProgress();
+  statTotal.textContent = '0';
+  statPos.textContent = '0';
+  statTime.textContent = '—';
+  progressPct.textContent = '0%';
+  contextEmptyLabel.textContent = 'no text loaded';
+});
+
+// ── File handling ──────────────────────────────────────────────────────────
+fileInput.addEventListener('change', async () => {
+  const file = fileInput.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    let text = e.target.result;
+    // Strip basic HTML tags if .html file
+    if (file.name.endsWith('.html') || file.name.endsWith('.htm')) {
+      const tmp = document.createElement('div');
+      tmp.innerHTML = text;
+      text = tmp.innerText;
+    }
+    textInput.value = text;
+    loadText(text);
+  };
+  reader.readAsText(file);
+  fileInput.value = '';
+});
+
+// ── Progress bar click to seek ─────────────────────────────────────────────
+progressTrack.addEventListener('click', e => {
+  if (!state.words.length) return;
+  const rect = progressTrack.getBoundingClientRect();
+  const pct = (e.clientX - rect.left) / rect.width;
+  state.index = Math.floor(pct * state.words.length);
+  state.index = Math.max(0, Math.min(state.words.length - 1, state.index));
+  showWord();
+  updateStats();
+  if (state.playing) { clearTimeout(state.timer); startPlaying(); }
+});
+
+// ── Keyboard shortcuts ─────────────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if (e.target === textInput) return;
+  switch(e.code) {
+    case 'Space':      e.preventDefault(); togglePlay(); break;
+    case 'ArrowLeft':  e.preventDefault(); backBtn.click(); break;
+    case 'ArrowRight': e.preventDefault(); fwdBtn.click(); break;
+    case 'Home':       e.preventDefault(); restartBtn.click(); break;
+    case 'ArrowUp':
+      e.preventDefault();
+      wpmSlider.value = Math.min(1000, +wpmSlider.value + 25);
+      wpmSlider.dispatchEvent(new Event('input'));
+      break;
+    case 'ArrowDown':
+      e.preventDefault();
+      wpmSlider.value = Math.max(100, +wpmSlider.value - 25);
+      wpmSlider.dispatchEvent(new Event('input'));
+      break;
+  }
+});
+</script>
+</body>
+</html>
